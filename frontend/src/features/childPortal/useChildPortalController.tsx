@@ -227,7 +227,7 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
       ...(config.handMode ? { handMode: config.handMode } : {})
     });
     setOnboardingOpen(false);
-    startLessonAtStep(1, "char");
+    startLessonAtStep(1, "text");
   };
 
   const selectedLevel = BOOK1_LEVELS.find((l) => l.levelNumber === selectedLevelNum) || BOOK1_LEVELS[0];
@@ -301,91 +301,6 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
       }
     }));
     alert(`🎉 成功贈送 🪙 ${coins} 金幣 與 ⭐ ${stars} 星星 給「${activeLearner.name}」！\n附言：${note}`);
-  };
-
-  // Story line audio playback & kid repeat recording state
-  const [activeRecordingLineIdx, setActiveRecordingLineIdx] = useState<number | null>(null);
-  const [linePraiseMessages, setLinePraiseMessages] = useState<Record<number, string>>({});
-
-  const handlePlaySingleLine = (text: string) => {
-    playSound(text, "normal", true);
-  };
-
-  const handleToggleRecordLine = (lineIdx: number, targetText: string) => {
-    try {
-      if (activeRecordingLineIdx === lineIdx) {
-        setActiveRecordingLineIdx(null);
-        setLinePraiseMessages((prev) => ({
-          ...prev,
-          [lineIdx]: "🌟 復誦完成！大聲念得非常棒！🪙 +2 金幣"
-        }));
-        updateActiveLearner((prev) => ({
-          ...prev,
-          points: { ...prev.points, coins: prev.points.coins + 2 }
-        }));
-        playSound(VOICE_PHRASES.readAloudGreat, "normal", true);
-      } else {
-        setActiveRecordingLineIdx(lineIdx);
-        setLinePraiseMessages((prev) => ({
-          ...prev,
-          [lineIdx]: "🎙️ 正在聆聽小朋友朗讀... 讀完請再按一次結束！"
-        }));
-
-        const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-        if (SpeechRec) {
-          try {
-            const rec = new SpeechRec();
-            rec.lang = scriptMode === "pinyin" ? "zh-CN" : "zh-TW";
-            rec.continuous = false;
-            rec.interimResults = false;
-            rec.onresult = (evt: any) => {
-              try {
-                const transcript = evt?.results?.[0]?.[0]?.transcript || targetText;
-                setActiveRecordingLineIdx(null);
-                setLinePraiseMessages((prev) => ({
-                  ...prev,
-                  [lineIdx]: `🌟 讀得太棒了：「${transcript}」！🪙 +2 金幣`
-                }));
-                updateActiveLearner((prev) => ({
-                  ...prev,
-                  points: { ...prev.points, coins: prev.points.coins + 2 }
-                }));
-                playSound(VOICE_PHRASES.readAloudSpirited, "normal", true);
-              } catch (e) {}
-            };
-            rec.onerror = () => {
-              // Graceful error fallback
-            };
-            rec.onend = () => {
-              // Ensure recording state resets smoothly
-            };
-            rec.start();
-          } catch (e) {}
-        }
-
-        // Automatic fallback timer for child engagement (4 seconds)
-        setTimeout(() => {
-          setActiveRecordingLineIdx((curr) => {
-            if (curr === lineIdx) {
-              setLinePraiseMessages((prev) => ({
-                ...prev,
-                [lineIdx]: "🌟 復誦完成！大聲朗讀很清晰！🪙 +2 金幣"
-              }));
-              updateActiveLearner((prev) => ({
-                ...prev,
-                points: { ...prev.points, coins: prev.points.coins + 2 }
-              }));
-              playSound(VOICE_PHRASES.readAloudSpirited, "normal", true);
-              return null;
-            }
-            return curr;
-          });
-        }, 4000);
-      }
-    } catch (err) {
-      console.error("Speech repeat error:", err);
-      setActiveRecordingLineIdx(null);
-    }
   };
 
   const playSound = (text: string, speed: SpeechSpeed = "normal", force = false) => {
@@ -471,12 +386,6 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
     handleDeleteLearner,
     handleAddLearner,
     handleParentGiftPoints,
-    activeRecordingLineIdx,
-    setActiveRecordingLineIdx,
-    linePraiseMessages,
-    setLinePraiseMessages,
-    handlePlaySingleLine,
-    handleToggleRecordLine,
     playSound,
   };
 }

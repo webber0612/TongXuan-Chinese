@@ -27,8 +27,8 @@ test("Book 1 lesson survives refresh and offline use", async ({ page, context })
   await page.locator(".onboard-custom-input").fill("測試學生");
   await page.getByRole("button", { name: /下一步：選擇學習字體/ }).click();
   await page.getByRole("button", { name: /完成設定/ }).click();
-  await expect(page.locator(".hanzi-writer-svg-layer svg")).toBeVisible();
-  await page.locator(".classroom-back-btn[title='退出教室']").click();
+  await expect(page.locator(".tx-lesson-text")).toBeVisible();
+  await page.locator(".classroom-topbar .classroom-back-btn").first().click();
 
   await expect(page.getByText("測試學生").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /開始今天的練習/ })).toBeVisible();

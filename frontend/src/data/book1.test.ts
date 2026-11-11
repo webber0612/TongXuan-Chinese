@@ -24,9 +24,17 @@ describe("book 1 levels", () => {
 
   it("gives tone questions the matching zhuyin for every pinyin option", () => {
     const toneQuestion = BOOK1_LEVELS[0].quizQuestions!.find((item) => item.type === "char-tone")!;
-    expect(toneQuestion.options.map((option) => [option.text, option.subText])).toEqual([
+    expect(toneQuestion.options.map((option) => [option.text, option.subText])).toEqual(expect.arrayContaining([
       ["hǎo", "ㄏㄠˇ"], ["hào", "ㄏㄠˋ"], ["háo", "ㄏㄠˊ"], ["hāo", "ㄏㄠ"],
-    ]);
+    ]));
+  });
+
+  it("marks the correct answer after options shuffle and varies correct-answer positions", () => {
+    const questions = BOOK1_LEVELS.filter((level) => level.stageNumber <= 2).flatMap((level) => level.quizQuestions || []);
+    expect(questions).toHaveLength(64);
+    const positions = questions.map((question) => question.options.findIndex((option) => option.isCorrect));
+    expect(positions.every((index) => index >= 0)).toBe(true);
+    expect(new Set(positions).size).toBeGreaterThan(1);
   });
 
   it("splits zhuyin tone marks the way the classroom expects", () => {

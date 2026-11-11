@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import { Volume2, Play, Star, ChevronLeft, ChevronRight, X, Check, Key, VolumeX } from "lucide-react";
+import { Volume2, Play, ChevronLeft, ChevronRight, X, Check, VolumeX } from "lucide-react";
 import type { SpeechSpeed, DailyDayPlan, DisplayLang, PhoneticAssist, ScriptMode } from "./types";
 import { ListenButton } from "../learning/ListenButton";
 import { LessonRuby } from "../learning/LessonRuby";
@@ -31,29 +31,13 @@ export function ClassroomModeScreens({
     return (
       <div className="classroom-finish-screen">
         <div className="finish-celebration-card">
-          <div className="trophy-bounce">🏆</div>
-          <h2>{R(`太棒了！${dayPlan.dayName}課程圓滿通關！`)}</h2>
-          <p>{R(`小朋友學會了「${dayPlan.themeTitle}」全部生字、生詞與成語！`)}</p>
-          <div className="earned-stars-row">
-            <Star size={44} className="star-gold" fill="currentColor" />
-            <Star size={44} className="star-gold" fill="currentColor" />
-            <Star size={44} className="star-gold" fill="currentColor" />
-          </div>
-          <div className="earned-rewards-pills-row">
-            <div className="bonus-score-pill">
-              <Star size={18} fill="currentColor" />
-              <span>{R("獲得")} <b>+3 {R("顆星")}</b></span>
-            </div>
-            <div className="bonus-score-pill key-reward-pill">
-              <Key size={18} />
-              <span>{R("獲得")} <b>+1 {R("支鑰匙")}</b> 🗝️</span>
-            </div>
-          </div>
+          <h2>{R(t("lessonDoneTitle"))}</h2>
+          <p>{R(t("lessonDoneFact"))}</p>
           <button
             className="finish-return-btn"
-            onClick={() => onFinishLesson(3)}
+            onClick={() => onFinishLesson(0)}
           >
-            {R(t("rewardClaimReturn"))}
+            {R(t("closeLesson"))}
           </button>
         </div>
       </div>
@@ -397,9 +381,9 @@ export function ClassroomModeScreens({
                           }
                         }}
                       >
-                        <span className="opt-main-text">{opt.text}</span>
+                        <span className="opt-main-text">{currQ.type === "char-tone" && phoneticAssist !== "pinyin" ? opt.subText ?? opt.text : opt.text}</span>
                         {/* In listening questions the pronunciation would give the answer away, so it shows only after answering. */}
-                        {opt.subText && (hasAnswered || !currQ.audioText) && <small className="opt-sub-text">{opt.subText}</small>}
+                        {opt.subText && currQ.type !== "char-tone" && (hasAnswered || !currQ.audioText) && <small className="opt-sub-text">{opt.subText}</small>}
                       </button>
                     );
                   })}
@@ -408,9 +392,9 @@ export function ClassroomModeScreens({
                 {hasAnswered && (
                   <div className={`quiz-feedback-box ${isCorrect ? "correct" : "wrong"}`}>
                     {isCorrect ? (
-                      <span>🎉 {currQ.explanation}</span>
+                      <span>🎉 {currQ.type === "char-tone" ? (phoneticAssist === "pinyin" ? currQ.options.find((option) => option.isCorrect)?.text : currQ.options.find((option) => option.isCorrect)?.subText) : currQ.explanation}</span>
                     ) : (
-                      <span>💡 {currQ.explanation}</span>
+                      <span>💡 {currQ.type === "char-tone" ? (phoneticAssist === "pinyin" ? currQ.options.find((option) => option.isCorrect)?.text : currQ.options.find((option) => option.isCorrect)?.subText) : currQ.explanation}</span>
                     )}
                   </div>
                 )}

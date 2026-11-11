@@ -1,5 +1,6 @@
 import { appStorage } from "../lib/storage";
 import { BOOK1_LEVELS } from "../data/book1";
+import { alignBook1Progress } from "../data/book1";
 import { trackDonationClick,trackFeedbackClick,trackLevelPass } from "../lib/analytics";
 import type { PinkyPromisePact } from "../features/childPortal/types";
 import { homeTranslator } from "../features/home/homeCopy";
@@ -89,12 +90,6 @@ export function ChildPortalPage(props: ChildPortalProps) {
     handleDeleteLearner,
     handleAddLearner,
     handleParentGiftPoints,
-    activeRecordingLineIdx,
-    setActiveRecordingLineIdx,
-    linePraiseMessages,
-    setLinePraiseMessages,
-    handlePlaySingleLine,
-    handleToggleRecordLine,
     playSound,
   } = c;
 
@@ -111,6 +106,7 @@ export function ChildPortalPage(props: ChildPortalProps) {
     advancesPact: boolean,
     acceptedPact?: PinkyPromisePact | null,
   ) => {
+    if (alignBook1Progress(activeLearner.book1Progress).some((item) => item.levelNumber === levelNumber && item.status === "completed")) return;
     const today = localDayKey(new Date());
     const result = completeLevel(learnerLevelsProgress, levelNumber, earnedStars, score, today.replace(/-/g, "/"));
     trackLevelPass(levelNumber, levelTitle, earnedStars, score ?? undefined);
@@ -249,7 +245,7 @@ export function ChildPortalPage(props: ChildPortalProps) {
       {/* 2. Sunday Mystery Chests Modal */}
       {chestModalOpen && (
         <SundayChestsModal
-          keysEarned={activeLearner.levelsProgress?.filter((p) => p.status === "completed").length || 0}
+          keysEarned={alignBook1Progress(activeLearner.book1Progress).filter((p) => p.status === "completed").length}
           streakDays={activeLearner.streakDays || 0}
           beginnerMode={phoneticAssist !== "off"}
           R={R}

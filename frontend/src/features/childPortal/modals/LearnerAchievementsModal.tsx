@@ -4,6 +4,7 @@ X
 } from "lucide-react";
 
 import { ChildLearner } from "../types";
+import { alignBook1Progress } from "../../../data/book1";
 /* ========================================================
    7. 我的成就與量化學習數據彈窗 (Learner Achievements Modal)
    - 累計時長、認識生字、詞彙、成語量化
@@ -20,9 +21,10 @@ export function LearnerAchievementsModal({
   R: (text: string) => ReactNode;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
-  const completedLevels = learner.levelsProgress?.filter((p) => p.status === "completed") || [];
+  const progress = alignBook1Progress(learner.book1Progress);
+  const completedLevels = progress.filter((p) => p.status === "completed");
   const completedCount = completedLevels.length;
-  const currentLevelNum = learner.levelsProgress?.find((p) => p.status === "current")?.levelNumber || 1;
+  const currentLevelNum = progress.find((p) => p.status === "current")?.levelNumber || 1;
   const totalChars = completedCount * 6;
   const totalVocab = completedCount * 6;
   const totalIdioms = completedCount;

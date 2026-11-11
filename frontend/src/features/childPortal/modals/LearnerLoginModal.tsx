@@ -8,6 +8,7 @@ getLearnerLevelsProgress
 } from "../../../data/learningPathData";
 
 import { ScriptMode,PhoneticAssist,HandMode,ChildLearner } from "../types";
+import { alignBook1Progress, initialBook1Progress } from "../../../data/book1";
 /* ========================================================
    學習者切換與登入彈窗
    ======================================================== */
@@ -54,6 +55,7 @@ export function LearnerLoginModal({
       handMode: newHand,
       points: { coins: 0, stars: 0 },
       levelsProgress: getLearnerLevelsProgress(),
+      book1Progress: initialBook1Progress(),
       redemptions: [],
       totalMinutesLearned: 0,
       streakDays: 0,
@@ -82,8 +84,9 @@ export function LearnerLoginModal({
             <div className="learner-profiles-select-grid">
               {learners.map((l) => {
                 const isActive = l.id === activeLearnerId;
-                const curLvl = l.levelsProgress?.find((p) => p.status === "current")?.levelNumber || 1;
-                const completedCount = l.levelsProgress?.filter((p) => p.status === "completed").length || 0;
+                const progress = alignBook1Progress(l.book1Progress);
+                const curLvl = progress.find((p) => p.status === "current")?.levelNumber || 1;
+                const completedCount = progress.filter((p) => p.status === "completed").length;
 
                 return (
                   <div

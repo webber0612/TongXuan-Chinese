@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Volume2 } from "lucide-react";
 import type { DailyDayPlan, HanziItem, ScriptMode, SpeechSpeed } from "./types";
 import type { WritingVariant } from "../../lib/adaptiveWriting";
+import { characterVocabulary } from "../../lib/learning/vocabulary";
 
 type Props = {
  currentChar: HanziItem; scriptMode: ScriptMode; isDiff: boolean; activeVariant: WritingVariant;
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,variantLabels,handleSelectVariant,activeStrokeIndex,dayPlan,speechSpeed,onPlaySound}: Props): ReactElement {
+ const displayedWords = characterVocabulary(currentChar.char, currentChar.charHans, dayPlan.vocabulary, currentChar.exampleWord);
  return (
     <div className="info-split-panel animate-fade">
       {/* Card 1: Character Hero + Permanent Phonetics */}
@@ -107,14 +109,14 @@ export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,
             <span>{currentChar.exampleWord}</span>
             <Volume2 size={16} />
           </button>
-          {dayPlan.vocabulary && dayPlan.vocabulary.slice(0, 2).map((v) => (
+          {displayedWords.map((word) => (
             <button
-              key={v.word}
+              key={word}
               type="button"
               className="vocab-audio-tag-btn"
-              onClick={() => onPlaySound(v.word, speechSpeed, true)}
+              onClick={() => onPlaySound(word, speechSpeed, true)}
             >
-              <span>{v.word}</span>
+              <span>{word}</span>
               <Volume2 size={16} />
             </button>
           ))}

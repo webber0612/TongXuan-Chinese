@@ -179,8 +179,8 @@ export function StageQuizExamModal({
                         </span>
                         <div className="option-text-group">
                           {/* Listening options show the bare character: phonetic hints would give the answer away. */}
-                          <span className="option-main-text">{currentQ.audioText ? opt.text : R(opt.text)}</span>
-                          {opt.subText && !currentQ.audioText && (
+                          <span className="option-main-text">{currentQ.audioText ? opt.text : R(currentQ.type === "char-tone" && phoneticAssist !== "pinyin" ? opt.subText ?? opt.text : opt.text)}</span>
+                          {opt.subText && !currentQ.audioText && currentQ.type !== "char-tone" && (
                             <span className="option-sub-text">{opt.subText}</span>
                           )}
                         </div>

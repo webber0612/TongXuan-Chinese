@@ -18,6 +18,7 @@ resetRewardsCatalogToDefault
 } from "../../../data/rewardsShopData";
 
 import { ScriptMode,DisplayLang,PhoneticAssist,ChildLearner } from "../types";
+import { alignBook1Progress } from "../../../data/book1";
 export function ParentLockModal({
   displayLang,
   setDisplayLang,
@@ -52,8 +53,9 @@ export function ParentLockModal({
   const mathCorrect = 9;
 
   if (unlocked) {
-    const completedLevelsCount = activeLearner?.levelsProgress?.filter((p) => p.status === "completed").length || 0;
-    const currentLevelNum = activeLearner?.levelsProgress?.find((p) => p.status === "current")?.levelNumber || 1;
+    const book1Progress = alignBook1Progress(activeLearner?.book1Progress);
+    const completedLevelsCount = book1Progress.filter((p) => p.status === "completed").length;
+    const currentLevelNum = book1Progress.find((p) => p.status === "current")?.levelNumber || 1;
 
     return (
       <div className="modal-backdrop">

@@ -1,6 +1,7 @@
 import type { CourseLevel, HanziCharItem, LearnerLevelProgress, QuizQuestionItem, VocabItem } from "./learningPathData";
 export type { LessonLine } from "./learningPathData";
 import { toneOptions } from "../lib/tones";
+import { shuffle } from "../lib/learning/shuffle";
 
 /** Book 1 (TBCL level 1) lessons, written in shared/curriculum/book1 and checked by scripts/curriculum_check.py. */
 
@@ -57,12 +58,12 @@ function firstContaining(lines: StageLine[], needle: string): StageLine | undefi
   return lines.find((line) => line.text.includes(needle));
 }
 
-function quizItem(item: StageQuiz, index: number, lesson: StageLesson | null, characters: Map<string, StageCharacter>): QuizQuestionItem {
+export function quizItem(item: StageQuiz, index: number, lesson: StageLesson | null, characters: Map<string, StageCharacter>, random: () => number): QuizQuestionItem {
   const id = `b1-${lesson?.lesson ?? "check"}-q${index + 1}`;
   if (item.type === "listen-char") {
     return {
       id, type: "listen-char", title: "聽音辨字", prompt: "聽一聽，選出聽到的字：", audioText: item.audio,
-      options: item.options.map((text) => ({ text, subText: characters.get(text) ? `${characters.get(text)!.pinyin} / ${characters.get(text)!.zhuyin}` : undefined, isCorrect: text === item.answer })),
+      options: shuffle(item.options, random).map((text) => ({ text, subText: characters.get(text) ? `${characters.get(text)!.pinyin} / ${characters.get(text)!.zhuyin}` : undefined, isCorrect: text === item.answer })),
       explanation: `聽到的是「${item.answer}」。`,
     };
   }
@@ -71,25 +72,25 @@ function quizItem(item: StageQuiz, index: number, lesson: StageLesson | null, ch
     const zhuyinByPinyin = new Map(entry ? toneOptions(entry.pinyin, entry.zhuyin).map((option) => [option.pinyin, option.zhuyin]) : []);
     return {
       id, type: "char-tone", title: "選聲調", prompt: `「${item.char}」怎麼唸？`,
-      options: item.options.map((text) => ({ text, subText: zhuyinByPinyin.get(text), isCorrect: text === item.answer })),
+      options: shuffle(item.options, random).map((text) => ({ text, subText: zhuyinByPinyin.get(text), isCorrect: text === item.answer })),
       explanation: `「${item.char}」唸 ${item.answer}${entry ? ` / ${entry.zhuyin}` : ""}。`,
     };
   }
   if (item.type === "cloze-sentence") {
     return {
       id, type: "cloze-sentence", title: "填填看", prompt: `空格裡要填哪個字？　${item.sentence}`,
-      options: item.options.map((text) => ({ text, isCorrect: text === item.answer })),
+      options: shuffle(item.options, random).map((text) => ({ text, isCorrect: text === item.answer })),
       explanation: `答案是「${item.answer}」：${item.sentence.replace("＿＿", item.answer).replace("＿", item.answer)}`,
     };
   }
   return {
     id, type: "stroke-count", title: "數筆畫", prompt: `「${item.char}」有幾畫？`,
-    options: item.options.map((text) => ({ text: `${text} 畫`, isCorrect: text === item.answer })),
+    options: shuffle(item.options, random).map((text) => ({ text: `${text} 畫`, isCorrect: text === item.answer })),
     explanation: `「${item.char}」有 ${item.answer} 畫。`,
   };
 }
 
-function lessonLevel(lesson: StageLesson, stage: StageFile, levelNumber: number, characters: Map<string, StageCharacter>): CourseLevel {
+function lessonLevel(lesson: StageLesson, stage: StageFile, levelNumber: number, characters: Map<string, StageCharacter>, random: () => number): CourseLevel {
   const lines = [...lesson.dialogue, ...lesson.sentences];
   const hanzi: HanziCharItem[] = lesson.characters.map((entry) => {
     const word = lesson.words.find((item) => item.word.includes(entry.char));
@@ -133,15 +134,15 @@ function lessonLevel(lesson: StageLesson, stage: StageFile, levelNumber: number,
     vocabulary,
     lessonStory: lines.map((line) => line.text),
     lessonText: lines,
-    quizQuestions: lesson.quiz.map((item, index) => quizItem(item, index, lesson, characters)),
+    quizQuestions: lesson.quiz.map((item, index) => quizItem(item, index, lesson, characters, random)),
   };
 }
 
-function buildBook1(files: StageFile[]): CourseLevel[] {
+function buildBook1(files: StageFile[], random: () => number): CourseLevel[] {
   const characters = new Map(files.flatMap((file) => file.lessons.flatMap((lesson) => lesson.characters.map((entry): [string, StageCharacter] => [entry.char, entry]))));
   const levels: CourseLevel[] = [];
   for (const stage of [...files].sort((a, b) => a.stage - b.stage)) {
-    const lessonLevels = stage.lessons.map((lesson) => lessonLevel(lesson, stage, levels.length + stage.lessons.indexOf(lesson) + 1, characters));
+    const lessonLevels = stage.lessons.map((lesson) => lessonLevel(lesson, stage, levels.length + stage.lessons.indexOf(lesson) + 1, characters, random));
     levels.push(...lessonLevels);
     if (stage.checkpoint) {
       levels.push({
@@ -157,7 +158,7 @@ function buildBook1(files: StageFile[]): CourseLevel[] {
         quizScope: lessonLevels.map((level) => level.levelNumber),
         characters: [],
         vocabulary: [],
-        quizQuestions: stage.checkpoint.quiz.map((item, index) => quizItem(item, index, null, characters)),
+        quizQuestions: stage.checkpoint.quiz.map((item, index) => quizItem(item, index, null, characters, random)),
       });
     }
   }
@@ -166,7 +167,7 @@ function buildBook1(files: StageFile[]): CourseLevel[] {
 
 const stageModules = import.meta.glob<StageFile>("../../../shared/curriculum/book1/stage-*.json", { eager: true, import: "default" });
 
-export const BOOK1_LEVELS: CourseLevel[] = buildBook1(Object.values(stageModules));
+export const BOOK1_LEVELS: CourseLevel[] = buildBook1(Object.values(stageModules), Math.random);
 
 /** Citation readings of every taught character, under both its traditional and simplified form. */
 export const BOOK1_READINGS: ReadonlyMap<string, { zhuyin: string; pinyin: string }> = new Map(
