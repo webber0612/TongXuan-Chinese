@@ -68,9 +68,14 @@ export interface VocabularyItem {
 
 export interface QuizQuestion {
   id: string;
-  type: "listen-char" | "char-tone" | "img-vocab";
+  type: "listen-char" | "char-tone" | "char-reading" | "listen-word" | "img-vocab";
   title: string;
   prompt: string;
+  titleKey?: string;
+  promptKey?: string;
+  speechKey?: string;
+  promptValues?: Record<string, string | number>;
+  learningTarget?: { item: string; ability: "recognize" | "listen" | "write"; kind: "character" | "word" };
   audioText?: string;
   options: {
     text: string;

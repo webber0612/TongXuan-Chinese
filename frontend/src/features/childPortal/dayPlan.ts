@@ -35,21 +35,23 @@ export function courseLevelToDayPlan(level: CourseLevel, progress?: LearnerLevel
     quizQuestions: (level.quizQuestions && level.quizQuestions.length > 0)
       ? level.quizQuestions.map((q) => ({
           id: q.id,
-          type: (q.type === "cloze-sentence" || q.type === "stroke-count" ? "listen-char" : q.type) as "listen-char" | "char-tone" | "img-vocab",
+          type: (q.type === "cloze-sentence" || q.type === "stroke-count" ? "listen-char" : q.type) as "listen-char" | "char-tone" | "char-reading" | "listen-word" | "img-vocab",
           title: q.title,
           prompt: q.prompt,
           audioText: q.audioText,
           options: q.options,
-          explanation: q.explanation
+          explanation: q.explanation,
+          titleKey: q.titleKey, promptKey: q.promptKey, speechKey: q.speechKey, promptValues: q.promptValues, learningTarget: q.learningTarget,
         }))
       : generateQuizPaper(level).map((q) => ({
           id: q.id,
-          type: (q.type === "cloze-sentence" || q.type === "stroke-count" ? "listen-char" : q.type) as "listen-char" | "char-tone" | "img-vocab",
+          type: (q.type === "cloze-sentence" || q.type === "stroke-count" ? "listen-char" : q.type) as "listen-char" | "char-tone" | "char-reading" | "listen-word" | "img-vocab",
           title: q.title,
           prompt: q.prompt,
           audioText: q.audioText,
           options: q.options,
-          explanation: q.explanation
+          explanation: q.explanation,
+          titleKey: q.titleKey, promptKey: q.promptKey, speechKey: q.speechKey, promptValues: q.promptValues, learningTarget: q.learningTarget
         }))
   };
 }

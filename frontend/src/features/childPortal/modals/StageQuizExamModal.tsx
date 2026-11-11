@@ -1,4 +1,4 @@
-import { useState,type ReactNode } from "react";
+import { useEffect,useState,type ReactNode } from "react";
 import { ListenButton } from "../../learning/ListenButton";
 import {
 Volume2,X
@@ -10,6 +10,8 @@ type CourseLevel,type QuizQuestionItem,generateQuizPaper
 
 import { ScriptMode,DisplayLang,PhoneticAssist,SpeechSpeed,PinkyPromisePact } from "../types";
 import { VOICE_PHRASES } from "../../../data/voicePhrases";
+import { BOOK1_LEVELS } from "../../../data/book1";
+import { createStageQuestionPaper } from "../../../lib/learning/questionBank";
 /* ========================================================
    6. 階段檢核測驗券 & 全冊大驗收互動考場 (Stage Quiz & Milestone Exam Modal)
    - 幸運開箱抽 100~200 金幣
@@ -22,6 +24,7 @@ export function StageQuizExamModal({
   phoneticAssist,
   learnerName,
   R,
+  t,
   playSound,
   onClose,
   onPassExam
@@ -32,12 +35,15 @@ export function StageQuizExamModal({
   phoneticAssist: PhoneticAssist;
   learnerName: string;
   R: (text: string) => ReactNode;
+  t: (key: string, values?: Record<string, string | number>) => string;
   playSound: (text: string, speed?: SpeechSpeed, force?: boolean) => void;
   onClose: () => void;
   onPassExam: (earnedStars: number, score: number, coins: number, pact: PinkyPromisePact | null) => void;
 }) {
   const [questions, setQuestions] = useState<QuizQuestionItem[]>(() =>
-    targetLevel.quizQuestions && targetLevel.quizQuestions.length > 0
+    targetLevel.type === "stage_quiz"
+      ? createStageQuestionPaper(BOOK1_LEVELS, targetLevel.quizScope || [], phoneticAssist, Math.random)
+      : targetLevel.quizQuestions && targetLevel.quizQuestions.length > 0
       ? targetLevel.quizQuestions
       : generateQuizPaper(targetLevel, TONGXUAN_AUTHORED_DRAFT_LEVELS)
   );
@@ -55,6 +61,10 @@ export function StageQuizExamModal({
   const currentQ = questions[currentIdx];
   const totalQuestions = questions.length;
   const answeredCount = Object.keys(selectedAnswers).length;
+
+  useEffect(() => {
+    if (currentQ?.speechKey && !isSubmitted) playSound(t(currentQ.speechKey, currentQ.promptValues), "normal", true);
+  }, [currentQ?.id, isSubmitted]);
 
   const handleSelectOption = (optIdx: number) => {
     if (isSubmitted) return;
@@ -155,11 +165,11 @@ export function StageQuizExamModal({
               <div className="quiz-question-box">
                 <div className="question-type-tag-row">
                   <span className="question-type-tag">
-                    第 {currentIdx + 1} 題 · {currentQ.title}
+                    第 {currentIdx + 1} 題 · {currentQ.titleKey ? t(currentQ.titleKey, currentQ.promptValues) : currentQ.title}
                   </span>
                 </div>
 
-                <h3 className="quiz-question-prompt">{R(currentQ.prompt)}</h3>
+                <h3 className="quiz-question-prompt">{R(currentQ.promptKey ? t(currentQ.promptKey, currentQ.promptValues) : currentQ.prompt)}</h3>
                 {currentQ.audioText && (
                   <ListenButton key={currentQ.id} text={currentQ.audioText} onPlay={(text) => playSound(text, "listen", true)} />
                 )}

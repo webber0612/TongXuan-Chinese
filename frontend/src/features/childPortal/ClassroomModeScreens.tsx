@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { useEffect,type Dispatch,type ReactNode,type SetStateAction } from "react";
 import { Volume2, Play, ChevronLeft, ChevronRight, X, Check, VolumeX } from "lucide-react";
 import type { SpeechSpeed, DailyDayPlan, DisplayLang, PhoneticAssist, ScriptMode } from "./types";
 import { ListenButton } from "../learning/ListenButton";
@@ -27,6 +27,11 @@ export function ClassroomModeScreens({
   isVoiceGuideEnabled, onToggleVoiceGuide, showQuiz, setShowQuiz, quizIdx, setQuizIdx,
   selectedAnswers, setSelectedAnswers, setQuizFinished,
 }: Props): ReactNode {
+  const activeQuestion = dayPlan.quizQuestions[quizIdx];
+  useEffect(() => {
+    if (showQuiz && !quizFinished && activeQuestion?.speechKey) onPlaySound(t(activeQuestion.speechKey, activeQuestion.promptValues), "normal", true);
+  }, [showQuiz, quizFinished, activeQuestion?.id]);
+
   if (quizFinished) {
     return (
       <div className="classroom-finish-screen">
@@ -349,10 +354,10 @@ export function ClassroomModeScreens({
             <div className="quiz-container-full">
               <div className="quiz-question-box">
                 <div className="quiz-meta-row">
-                  <span className="quiz-q-num">第 {quizIdx + 1} 題 · {currQ.title}</span>
+                  <span className="quiz-q-num">第 {quizIdx + 1} 題 · {currQ.titleKey ? t(currQ.titleKey, currQ.promptValues) : currQ.title}</span>
                 </div>
 
-                <h3 className="quiz-prompt-text">{currQ.prompt}</h3>
+                <h3 className="quiz-prompt-text">{R(currQ.promptKey ? t(currQ.promptKey, currQ.promptValues) : currQ.prompt)}</h3>
                 {currQ.audioText && (
                   <ListenButton key={quizIdx} text={currQ.audioText} onPlay={(text) => onPlaySound(text, "listen", true)} />
                 )}

@@ -7010,8 +7010,8 @@
       "rootMitApplies": false,
       "publishableArtifactAllowed": false,
       "reason": "Legacy data is source-bound or curriculum-like; per-item provenance and public-repository rights are not established.",
-      "sha256": "86b9062545c188a2e79d19c025dead9e1edf99440b15a47e388785c76930b8e2",
-      "sizeBytes": 65274,
+      "sha256": "f198ceb4bd0d21ab4e1c0becef7eda3167e897e832dbd686f68a1bb27724b490",
+      "sizeBytes": 65530,
       "repositoryStatus": "EXISTING_PUBLIC_BASELINE_REQUIRES_REVIEW",
       "contentKind": "LEGACY_CURRICULUM_OR_LEARNING_DATA",
       "sourceRelationship": "This legacy path is explicitly tied to OCAC course metadata; item-level rights and content scope are unresolved.",
@@ -7076,8 +7076,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "633ffb04b345ca6527d6659b84f743c9e6b08aebca56bdbf49d3f25b021bc20b",
-      "sizeBytes": 18608
+      "sha256": "78a6a8a3c0dbd0feae137f461528ce2013cc6440367635f0096e9e26b3c8081f",
+      "sizeBytes": 19026
     },
     {
       "path": "frontend/src/features/childPortal/InteractiveClassroom.tsx",
@@ -7100,8 +7100,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "d561b3f419c08ce7d3b03cd7b640ba6f4af333a77d7b5c21feba00c36275d317",
-      "sizeBytes": 2233
+      "sha256": "a993f135f70b6d32692d13d120e24ddb477bfabb4bc47cf03c0b95744a6622c1",
+      "sizeBytes": 2588
     },
     {
       "path": "frontend/src/features/childPortal/defaultLearners.ts",
@@ -7220,8 +7220,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "5859763837c0f38ee4067e955bbe1a5f8f4e8acc240c00b85df07e67196b5ca4",
-      "sizeBytes": 15600
+      "sha256": "46d876d9f0611b905d0b30305d985cc4e9be2f7b0648195560f7157eb4cbdc92",
+      "sizeBytes": 16273
     },
     {
       "path": "frontend/src/features/childPortal/modals/SundayChestsModal.tsx",
@@ -7268,8 +7268,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "1de94a1049b4d4505dc1d17d1d74ed3a26ea47e0f8e51137d677a405ac971504",
-      "sizeBytes": 59718
+      "sha256": "831b95f249b20c6e275c8cd3d1eba1dc365323ed4f885fe6bd93a6b293e4088b",
+      "sizeBytes": 64336
     },
     {
       "path": "frontend/src/features/childPortal/useChildPortalController.tsx",
@@ -7686,8 +7686,8 @@
       "rootMitApplies": false,
       "publishableArtifactAllowed": false,
       "reason": "Existing public UI/test source contains curriculum-mapped text, assessment data, course metadata, or instructional examples without complete item-level authorship/source/rights evidence. This fail-closed path classification is not a finding of copying or infringement.",
-      "sha256": "959282d86ee29985c3056a507be1581f6dc5ad9def0649a965e1d9290a838c22",
-      "sizeBytes": 12698,
+      "sha256": "bb4d5037185913806b73b91c4a3f524c173752bf122bac03989b5c4e5ff65924",
+      "sizeBytes": 12714,
       "repositoryStatus": "EXISTING_PUBLIC_BASELINE_REQUIRES_REVIEW",
       "contentKind": "EMBEDDED_CURRICULUM_AND_ASSESSMENT_DATA",
       "sourceRelationship": "The component/fixture references the OCAC sequence, lesson titles, or package-backed tasks. The linked source-description evidence establishes source identity only; it does not establish the origin or reuse rights of embedded text.",

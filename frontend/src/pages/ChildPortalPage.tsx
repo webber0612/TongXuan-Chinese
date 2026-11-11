@@ -300,6 +300,7 @@ export function ChildPortalPage(props: ChildPortalProps) {
           phoneticAssist={phoneticAssist}
           learnerName={activeLearner.name}
           R={R}
+          t={t}
           playSound={playSound}
           onClose={() => setQuizModalOpen(false)}
           onPassExam={(earnedStars, score, coins, acceptedPact) => {
