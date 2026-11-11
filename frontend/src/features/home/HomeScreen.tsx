@@ -6,7 +6,6 @@ import type { ChildLearner,DisplayLang,ScriptMode } from "../childPortal/types";
 import { homeTranslator } from "./homeCopy";
 import { completedCount,currentLevelNumber,stageNumbers,statusOf,stopsForStage,visibleStreak } from "./homeModel";
 import { LevelContents } from "./LevelContents";
-import { ModeCards,type ModeKey } from "./ModeCards";
 import { StagePath } from "./StagePath";
 import { TodayHero } from "./TodayHero";
 
@@ -54,10 +53,6 @@ export function HomeScreen(props: HomeScreenProps) {
     if (!heroLevel) return;
     if (heroLevel.type === "lesson") props.onStartLevel(heroLevel, heroLevel.lessonText?.length ? "text" : "char");
     else props.onStartQuiz(heroLevel);
-  };
-
-  const openMode = (mode: ModeKey) => {
-    if (heroLevel && heroLevel.type === "lesson") props.onStartLevel(heroLevel, mode === "chars" ? "char" : "vocab");
   };
 
   const goToToday = () => {
@@ -112,10 +107,8 @@ export function HomeScreen(props: HomeScreenProps) {
           onChangeStage={(delta) => setStageNumber(stages[Math.min(stages.length - 1, Math.max(0, stageIndex + delta))])}
         />
 
-        <ModeCards copy={copy} charsDisabled={!heroLevel || heroLevel.type !== "lesson"} onOpen={openMode} />
-
         {heroLevel && heroLevel.type === "lesson" && (
-          <LevelContents level={heroLevel} scriptMode={scriptMode} copy={copy} onOpen={(mode) => props.onStartLevel(heroLevel, mode)} />
+          <LevelContents level={heroLevel} scriptMode={scriptMode} copy={copy} />
         )}
       </main>
 

@@ -21,14 +21,15 @@ export type QuestionBankInput = {
   courses: readonly CourseLevel[];
   phoneticAssist: PhoneticAssist;
   random: () => number;
+  optionCount?: number;
 };
 
 type Kind = "listen-char" | "char-reading" | "cloze-sentence" | "listen-word";
 
-function optionsFor(target: LearningQuestionItem, learned: readonly LearningQuestionItem[], random: () => number): QuizOption[] {
+function optionsFor(target: LearningQuestionItem, learned: readonly LearningQuestionItem[], random: () => number, optionCount = 4): QuizOption[] {
   const pool = [...new Map([...learned, target].filter((item) => item.kind === target.kind).map((item) => [item.item, item])).values()];
   const ordered = [target, ...pool.filter((item) => item.item !== target.item).sort((a, b) => Number(b.levelNumber === target.levelNumber) - Number(a.levelNumber === target.levelNumber) || a.levelNumber - b.levelNumber)];
-  const unique = [...new Set(ordered.map((item) => item.item))].slice(0, 4);
+  const unique = [...new Set(ordered.map((item) => item.item))].slice(0, Math.max(2, Math.min(4, optionCount)));
   return shuffle(unique, random).map((text) => ({ text, isCorrect: text === target.item }));
 }
 
@@ -66,7 +67,7 @@ export function createLearningQuestion(input: QuestionBankInput): QuizQuestionIt
   const id = `learning-${target.levelNumber}-${target.kind}-${target.item}-${target.ability}`;
   const kind = questionKind(input);
   if (kind === "char-reading") return toneQuestion(input, id);
-  const options = optionsFor(target, learnedItems, random);
+  const options = optionsFor(target, learnedItems, random, input.optionCount);
   const common = { id, options, explanation: "", learningTarget: { item: target.item, ability: target.ability, kind: target.kind } };
   if (kind === "listen-char") return { ...common, type: kind, title: "", prompt: "", titleKey: "questionListenCharTitle", promptKey: "questionListenCharPrompt", speechKey: "questionListenCharSpeech", audioText: target.item };
   if (kind === "listen-word") return { ...common, type: kind, title: "", prompt: "", titleKey: "questionListenWordTitle", promptKey: "questionListenWordPrompt", speechKey: "questionListenWordSpeech", audioText: target.item };

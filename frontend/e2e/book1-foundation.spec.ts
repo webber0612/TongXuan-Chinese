@@ -35,7 +35,11 @@ test("Book 1 lesson survives refresh and offline use", async ({ page, context })
   await page.getByRole("button", { name: /開始今天的練習/ }).click();
   await expect(page.locator(".tx-lesson-text")).toBeVisible();
   await snapshot("text");
-  await page.locator(".tx-lesson-line-button").first().click();
+  await page.getByRole("button", { name: "全部聽一次" }).click();
+  const textContinue = page.locator(".classroom-footer .next-btn");
+  await expect(textContinue).toBeDisabled();
+  await page.getByRole("button", { name: "我讀完了" }).click();
+  await expect(textContinue).toBeEnabled();
   await expect.poll(() => requests.some((url) => /\/audio\/book1\/.*\.mp3/.test(url))).toBe(true);
 
   await page.getByRole("button", { name: "開始學生字" }).evaluate((button: HTMLButtonElement) => button.click());
@@ -45,15 +49,36 @@ test("Book 1 lesson survives refresh and offline use", async ({ page, context })
   expect(requests.some((url) => url.includes("jsdelivr"))).toBe(false);
 
   for (let index = 0; index < 6; index += 1) {
-    await page.locator(".classroom-footer .next-btn").evaluate((button: HTMLButtonElement) => button.click());
+    const nextChar = page.locator(".classroom-footer .next-btn");
+    await expect(nextChar).toBeDisabled();
+    await page.locator(".capsule-speaker-side-btn").click();
+    await expect(nextChar).toBeDisabled();
+    await page.locator('.info-card button[data-correct="false"]').first().click();
+    await expect(nextChar).toBeDisabled();
+    await page.locator('.info-card button[data-correct="true"]').click();
+    await expect(nextChar).toBeEnabled();
+    await nextChar.click();
+    if (index === 0) {
+      await page.locator(".classroom-topbar .classroom-back-btn").first().click();
+      await page.getByRole("button", { name: /開始今天的練習/ }).click();
+      await expect(page.locator(".hanzi-writer-svg-layer svg")).toBeVisible();
+      await expect(page.locator(".pill-dot.active")).toContainText("我");
+    }
   }
   await expect(page.locator(".quiz-container-full")).toBeVisible();
   await snapshot("quiz");
   await page.locator(".classroom-sound-toggle-btn").click();
   const count = await page.locator(".quiz-q-num").first().textContent();
   expect(count).toContain("第 1 題");
-  for (let index = 0; index < 20; index += 1) {
-    await page.locator(".quiz-option-btn").first().click();
+  let deliberatelyMissed = false;
+  for (let index = 0; index < 30; index += 1) {
+    if (!deliberatelyMissed) {
+      await page.locator('.quiz-option-btn[data-correct="false"]').first().click();
+      await expect(page.locator(".char-step-pill")).toContainText("/ 7");
+      deliberatelyMissed = true;
+    } else {
+      await page.locator('.quiz-option-btn[data-correct="true"]').click();
+    }
     if (index === 0) {
       await expect.poll(() => requests.some((url) => /\/audio\/feedback\/.*\.mp3/.test(url))).toBe(true);
     }
@@ -65,6 +90,8 @@ test("Book 1 lesson survives refresh and offline use", async ({ page, context })
   await snapshot("finish");
   await page.locator(".finish-return-btn").click();
   await expect(page.getByText(/已完成 1 \/ \d+ 關/)).toBeVisible();
+  const earned = await page.evaluate(() => JSON.parse(localStorage.getItem("tongxuan_learners_list") || "[]").map((learner: { points?: { coins: number; stars: number } }) => learner.points));
+  expect(earned.some((points: { coins: number; stars: number } | undefined) => points?.coins === 0 && points.stars === 0)).toBe(true);
 
   await page.reload();
   await expect(page.getByText(/已完成 1 \/ \d+ 關/)).toBeVisible();
@@ -74,4 +101,44 @@ test("Book 1 lesson survives refresh and offline use", async ({ page, context })
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText(/已完成 1 \/ \d+ 關/)).toBeVisible();
+  await context.setOffline(false);
+  const reviewDebug = await page.evaluate(() => {
+    const records = JSON.parse(localStorage.getItem("tongxuan_skill_records") || "{}");
+    const date = new Date(); date.setDate(date.getDate() - 1);
+    const yesterday = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    for (const record of Object.values(records) as Array<{ dueDay: string }>) record.dueDay = yesterday;
+    localStorage.setItem("tongxuan_skill_records", JSON.stringify(records));
+    return Object.keys(records).length;
+  });
+  expect(reviewDebug).toBeGreaterThan(0);
+  await page.getByRole("button", { name: /開始今天的練習/ }).click();
+  await expect(page.locator(".lesson-review-screen")).toBeVisible();
+  const previousLessonChars = new Set(["你", "我", "他", "好", "是", "不"]);
+  let missedOne = false;
+  for (let index = 0; index < 20; index += 1) {
+    const review = page.locator(".lesson-review-screen");
+    await expect(review).toHaveAttribute("data-review-level", "1");
+    expect(previousLessonChars.has(await review.getAttribute("data-review-target") || "")).toBe(true);
+    const canvas = review.locator("canvas");
+    if (await canvas.count()) {
+      const box = await canvas.boundingBox();
+      if (!box) throw new Error("review writing canvas is not visible");
+      await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.7, { steps: 4 });
+      await page.mouse.up();
+      await review.getByRole("button", { name: "寫好了" }).click();
+    } else if (!missedOne) {
+      const before = await review.locator(".char-step-pill").textContent();
+      const count = Number(before?.split("/")[1]?.trim());
+      await review.locator('.quiz-option-btn[data-correct="false"]').first().click();
+      await expect(review.locator(".char-step-pill")).toContainText(`/ ${count + 1}`);
+      missedOne = true;
+    } else {
+      await review.locator('.quiz-option-btn[data-correct="true"]').click();
+    }
+    await review.getByRole("button", { name: "下一題" }).click();
+    if (!(await page.locator(".lesson-review-screen").count())) break;
+  }
+  await expect(page.locator(".tx-lesson-text")).toBeVisible();
 });

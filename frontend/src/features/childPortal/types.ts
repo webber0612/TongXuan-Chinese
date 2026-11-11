@@ -68,7 +68,7 @@ export interface VocabularyItem {
 
 export interface QuizQuestion {
   id: string;
-  type: "listen-char" | "char-tone" | "char-reading" | "listen-word" | "img-vocab";
+  type: "listen-char" | "char-tone" | "char-reading" | "listen-word" | "img-vocab" | "cloze-sentence" | "stroke-count";
   title: string;
   prompt: string;
   titleKey?: string;

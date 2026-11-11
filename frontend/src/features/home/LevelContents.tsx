@@ -1,4 +1,3 @@
-import { BookOpen } from "lucide-react";
 import type { CourseLevel } from "../../data/learningPathData";
 import type { ScriptMode } from "../childPortal/types";
 import type { HomeTranslate } from "./homeCopy";
@@ -7,7 +6,6 @@ interface LevelContentsProps {
   level: CourseLevel;
   scriptMode: ScriptMode;
   copy: HomeTranslate;
-  onOpen: (mode: "text" | "char" | "vocab" | "idiom") => void;
 }
 
 /** Dual mode shows both notations, one per line, so neither wraps mid-syllable. */
@@ -18,7 +16,7 @@ function phonetics(scriptMode: ScriptMode, zhuyin: string, pinyin: string): stri
 }
 
 /** Read-only preview of what the selected level teaches; each group opens its own practice mode. */
-export function LevelContents({ level, scriptMode, copy, onOpen }: LevelContentsProps) {
+export function LevelContents({ level, scriptMode, copy }: LevelContentsProps) {
   const useSimplified = scriptMode === "pinyin";
   const contentLang = useSimplified ? "zh-Hans" : "zh-Hant";
 
@@ -26,7 +24,7 @@ export function LevelContents({ level, scriptMode, copy, onOpen }: LevelContents
     <section className="tx-contents" aria-labelledby="tx-contents-title">
       <h2 id="tx-contents-title" className="tx-section-title">{copy("contentsTitle")}</h2>
       <div className="tx-contents-grid">
-        <button type="button" className="tx-contents-group" onClick={() => onOpen("char")}>
+        <div className="tx-contents-group">
           <span className="tx-contents-label">{copy("contentsChars")}</span>
           <span className="tx-contents-chars">
             {level.characters.map((item) => (
@@ -36,25 +34,25 @@ export function LevelContents({ level, scriptMode, copy, onOpen }: LevelContents
               </span>
             ))}
           </span>
-        </button>
+        </div>
 
         {level.vocabulary.length > 0 && (
-          <button type="button" className="tx-contents-group" onClick={() => onOpen("vocab")}>
+          <div className="tx-contents-group">
             <span className="tx-contents-label">{copy("contentsVocab")}</span>
             <span className="tx-contents-words">
               {level.vocabulary.map((item) => (
                 <span key={item.word} className="tx-contents-word" lang={contentLang}>{item.word}</span>
               ))}
             </span>
-          </button>
+          </div>
         )}
 
         {level.idiom && (
-          <button type="button" className="tx-contents-group tx-contents-idiom" onClick={() => onOpen("idiom")}>
-            <span className="tx-contents-label"><BookOpen size={16} aria-hidden="true" />{copy("contentsIdiom")}</span>
+          <div className="tx-contents-group tx-contents-idiom">
+            <span className="tx-contents-label">{copy("contentsIdiom")}</span>
             <strong lang={contentLang}>{level.idiom.idiomTitle}</strong>
             <small>{level.idiom.idiomMeaning}</small>
-          </button>
+          </div>
         )}
       </div>
     </section>

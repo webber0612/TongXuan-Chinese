@@ -60,8 +60,12 @@ describe("static home", () => {
     await click(document.querySelector(".tx-button-primary"));
     expect(document.querySelector(".tx-home")).toBeNull();
     expect(document.querySelectorAll(".tx-lesson-line").length).toBeGreaterThan(3);
+    expect((document.querySelector(".classroom-footer .next-btn") as HTMLButtonElement).disabled).toBe(true);
+    for (const line of Array.from(document.querySelectorAll(".tx-lesson-line-button"))) await click(line);
+    await click(Array.from(document.querySelectorAll(".classroom-footer button")).find((button) => button.textContent?.includes("我讀完了")));
     await click(Array.from(document.querySelectorAll("button")).find((button) => button.textContent?.includes("開始學生字")));
     expect(document.body.textContent).toContain("下一個生字");
+    expect(document.querySelector(".classroom-footer .next-btn")?.hasAttribute("disabled")).toBe(true);
   });
 
   it("opens the menu as a dialog and closes it again", async () => {

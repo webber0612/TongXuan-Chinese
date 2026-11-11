@@ -1,5 +1,5 @@
 import { appStorage } from "../../lib/storage";
-import { useState,useEffect,useRef,type ReactNode } from "react";
+import { useState,useEffect,useRef,useMemo,type ReactNode } from "react";
 import HanziWriter from "hanzi-writer";
 import { loadLocalHanziData } from "../../lib/hanziData";
 import {
@@ -28,6 +28,35 @@ import { VOICE_PHRASES } from "../../data/voicePhrases";
 import { getVariantLabels } from "./variantLabels";
 import { ClassroomModeScreens } from "./ClassroomModeScreens";
 import { CharacterInfoPanel } from "./CharacterInfoPanel";
+import { localDayKey } from "../home/homeModel";
+import { createLessonSession, resumeLessonSession, recordLessonWritingFailure, markLessonCharacterCheck } from "../../lib/learning/lessonSession";
+import type { LessonSession } from "../../lib/learning/lessonSession";
+import { recordSkillAttempt, type SkillAbility, type SkillRecords } from "../../lib/learning/skillRecords";
+import { recordLessonSegment, type LessonLogEntry } from "../../lib/learning/lessonLog";
+import { BOOK1_LEVELS } from "../../data/book1";
+import { createLessonCheckQuestions, createLearningQuestion, type LearningQuestionItem } from "../../lib/learning/questionBank";
+import { selectDueReviewItems, scheduleReviewResult, type ReviewCandidate } from "../../lib/learning/reviewScheduler";
+
+type ReviewWork = ReviewCandidate & { key: string; question?: ReturnType<typeof createLearningQuestion> };
+function buildReviewQueue(learnerId: string, levelNumber: number, today: string, phoneticAssist: PhoneticAssist, persistedKeys: string[] = []): ReviewWork[] {
+  let records: SkillRecords = {};
+  try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
+  const courses = BOOK1_LEVELS.filter((level) => level.levelNumber < levelNumber);
+  const candidates: ReviewCandidate[] = courses.flatMap((level) => [
+    ...level.characters.flatMap((character) => ["recognize", "listen", ...(character.write ? ["write"] : [])].map((ability) => ({ learnerId, item: character.char, ability: ability as SkillAbility, kind: "character" as const, levelNumber: level.levelNumber, writeEnabled: character.write }))),
+    ...level.vocabulary.flatMap((word) => ["recognize", "listen"].map((ability) => ({ learnerId, item: word.word, ability: ability as SkillAbility, kind: "word" as const, levelNumber: level.levelNumber }))),
+  ]);
+  const selected = persistedKeys.length ? persistedKeys.map((key) => candidates.find((candidate) => `${learnerId}::${candidate.item}::${candidate.ability}` === key)).filter((item): item is ReviewCandidate => Boolean(item)) : selectDueReviewItems(records, candidates, learnerId, today, levelNumber);
+  const learnedItems: LearningQuestionItem[] = courses.flatMap((level) => [
+    ...level.characters.map((character) => ({ item: character.char, kind: "character" as const, levelNumber: level.levelNumber, simplified: character.charHans, zhuyin: `${character.zhuyin}${character.zhuyinTone}`, pinyin: character.pinyin })),
+    ...level.vocabulary.map((word) => ({ item: word.word, kind: "word" as const, levelNumber: level.levelNumber, exampleSentence: word.exampleSentence, pinyin: word.pinyin, zhuyin: word.zhuyin })),
+  ]);
+  return selected.map((candidate, index) => {
+    const target = learnedItems.find((item) => item.item === candidate.item && item.kind === candidate.kind)!;
+    const key = `${learnerId}::${candidate.item}::${candidate.ability}`;
+    return { ...candidate, key, ...(candidate.ability === "write" ? {} : { question: createLearningQuestion({ target: { ...target, ability: candidate.ability }, learnedItems, courses: BOOK1_LEVELS, phoneticAssist, random: () => (index + 0.37) % 1 }) }) };
+  });
+}
 export function InteractiveClassroom({
   dayPlan,
   learnerId,
@@ -62,10 +91,23 @@ export function InteractiveClassroom({
   t: (key: string, values?: Record<string, string | number>) => string;
   initialStep?: 1 | 2 | 3 | 4 | 5;
   onPlaySound: (text: string, speed?: SpeechSpeed, force?: boolean) => void;
-  onFinishLesson: (stars: number) => void;
+  onFinishLesson: (stars: number, measuredMinutes: number) => void;
   onExitClass: () => void;
 }) {
-  const [currentMode, setCurrentMode] = useState<"text" | "char" | "vocab" | "idiom">(mode);
+  const today = localDayKey(new Date());
+  const levelNumber = Number(dayPlan.dayId.match(/(?:l|lvl-)(\d+)$/)?.[1] || dayPlan.dayEnglish.match(/\d+/)?.[0]) || 1;
+  const [session, setSession] = useState<LessonSession>(() => {
+    try { return resumeLessonSession(JSON.parse(appStorage.getItem("tongxuan_lesson_session") || "null"), learnerId, levelNumber, today); }
+    catch { return createLessonSession(learnerId, levelNumber, today); }
+  });
+  const [currentMode, setCurrentMode] = useState<"review" | "text" | "char" | "vocab" | "idiom">(session.segment === "review" ? "review" : session.segment === "chars" ? "char" : mode);
+  const [reviewItems, setReviewItems] = useState<ReviewWork[]>(() => buildReviewQueue(learnerId, levelNumber, today, phoneticAssist, session.reviewQueueKeys));
+  const [reviewIndex, setReviewIndex] = useState(session.reviewIndex);
+  const [reviewAnswers, setReviewAnswers] = useState<Record<number, boolean>>(() => Object.fromEntries(Object.entries(session.reviewAnswers).map(([index, correct]) => [Number(index), correct])));
+  const [textAcknowledged, setTextAcknowledged] = useState(session.textAcknowledged);
+  const [heardTextLines, setHeardTextLines] = useState<number[]>(session.heardLines);
+  const [charCheckAnswered, setCharCheckAnswered] = useState(session.characterCheckCorrect);
+  const [charAudioHeard, setCharAudioHeard] = useState(session.heardCharacter);
   const [currentHandMode, setCurrentHandMode] = useState<HandMode>(handMode);
   
   // Character navigation index
@@ -93,6 +135,38 @@ export function InteractiveClassroom({
 
   const characters = dayPlan.characters;
   const currentChar = characters[currentCharIdx] || characters[0];
+  useEffect(() => {
+    appStorage.setItem("tongxuan_lesson_session", JSON.stringify({ ...session, segment: currentMode === "text" ? "text" : session.segment === "check" ? "check" : "chars", charIndex: currentCharIdx, heardLines: heardTextLines, textAcknowledged, heardCharacter: charAudioHeard, characterCheckCorrect: charCheckAnswered }));
+  }, [session, currentMode, currentCharIdx, heardTextLines, textAcknowledged, charAudioHeard, charCheckAnswered]);
+  useEffect(() => {
+    let lastTick = Date.now();
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      const elapsed = document.hidden ? 0 : Math.max(0, Math.min(2, Math.floor((now - lastTick) / 1000)));
+      lastTick = now;
+      if (!elapsed) return;
+      setSession((previous) => ({ ...previous, elapsedSeconds: previous.elapsedSeconds + elapsed, segmentSeconds: { ...previous.segmentSeconds, [previous.segment]: (previous.segmentSeconds[previous.segment] || 0) + elapsed } }));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (session.segment === "review" && reviewItems.length) {
+      setCurrentMode("review");
+      setSession((previous) => ({ ...previous, reviewQueueKeys: previous.reviewQueueKeys.length ? previous.reviewQueueKeys : reviewItems.map((item) => item.key) }));
+    } else if (session.segment === "review") { setSession((previous) => ({ ...previous, segment: "text" })); setCurrentMode("text"); }
+    if (session.segment === "chars") { setCurrentMode("char"); setCurrentCharIdx(session.charIndex); }
+  }, []);
+  const charCheckOptions = useMemo(() => {
+    if (!currentChar) return [];
+    const learned = characters.map((character) => ({ item: character.char, kind: "character" as const, levelNumber, simplified: character.charHans, zhuyin: `${character.zhuyin}${character.zhuyinTone}`, pinyin: character.pinyin }));
+    const target = learned[currentCharIdx];
+    return createLearningQuestion({ target: { ...target, ability: "listen" }, learnedItems: learned, courses: [], phoneticAssist, random: Math.random, optionCount: 3 }).options;
+  }, [dayPlan, currentCharIdx, phoneticAssist, levelNumber]);
+  const initialCheckQuestions = useMemo(() => {
+    const previous = BOOK1_LEVELS.filter((level) => level.levelNumber < levelNumber).flatMap((level) => level.characters.map((character) => ({ item: character.char, kind: "character" as const, levelNumber: level.levelNumber, simplified: character.charHans, zhuyin: `${character.zhuyin}${character.zhuyinTone}`, pinyin: character.pinyin })));
+    const current = characters.map((character) => ({ item: character.char, kind: "character" as const, levelNumber, simplified: character.charHans, zhuyin: `${character.zhuyin}${character.zhuyinTone}`, pinyin: character.pinyin }));
+    return createLessonCheckQuestions([...current, ...previous.slice(-2)], [...previous, ...current], BOOK1_LEVELS, phoneticAssist, Math.random);
+  }, [dayPlan, levelNumber, phoneticAssist]);
   const totalChars = characters.length;
   const isDiff = currentChar ? currentChar.char !== currentChar.charHans : false;
 
@@ -130,8 +204,12 @@ export function InteractiveClassroom({
   const [activeStrokeIndex, setActiveStrokeIndex] = useState<number>(-1);
 
   // Mini Quiz State
-  const [showQuiz, setShowQuiz] = useState(false);
-  const [quizIdx, setQuizIdx] = useState(0);
+  const [lessonQuestions, setLessonQuestions] = useState(() => session.retryQuestionIds.reduce((queue, id, index) => {
+    const original = initialCheckQuestions.find((question) => question.id === id);
+    return original ? [...queue, { ...original, id: `retry-${index}-${id}` }] : queue;
+  }, initialCheckQuestions));
+  const [showQuiz, setShowQuiz] = useState(session.segment === "check");
+  const [quizIdx, setQuizIdx] = useState(session.checkIndex);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [quizFinished, setQuizFinished] = useState(false);
 
@@ -203,6 +281,73 @@ export function InteractiveClassroom({
 
   const recordIndependentFailure = () => updateWritingProgress(currentPracticeKey, recordIndependentWritingFailure);
 
+  const recordLearningAttempt = (item: string, ability: "listen" | "write", correct: boolean) => {
+    let records: SkillRecords = {};
+    try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
+    const previous = records[`${learnerId}::${item}::${ability}`];
+    const next = recordSkillAttempt(records, { learnerId, item, ability, correct, at: new Date().toISOString(), day: today, kind: "character", writeEnabled: ability !== "write" || mustWrite });
+    const key = `${learnerId}::${item}::${ability}`;
+    if (next[key]) next[key] = scheduleReviewResult(next[key], correct, today, !previous || previous.firstLearnedDay === today);
+    appStorage.setItem("tongxuan_skill_records", JSON.stringify(next));
+  };
+
+  const handleQuestionAnswered = (question: DailyDayPlan["quizQuestions"][number], correct: boolean) => {
+    const target = question.learningTarget;
+    if (!target) return;
+    const baseId = question.id.replace(/^retry-\d+-/, "");
+    const answerKey = `question:${baseId}`;
+    if (session.checkAnswers[answerKey] === undefined) {
+      let records: SkillRecords = {};
+      try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
+      const key = `${learnerId}::${target.item}::${target.ability}`;
+      const previous = records[key];
+      const next = recordSkillAttempt(records, { learnerId, item: target.item, ability: target.ability as "listen" | "recognize", correct, at: new Date().toISOString(), day: today, kind: target.kind });
+      if (next[key]) next[key] = scheduleReviewResult(next[key], correct, today, !previous || previous.firstLearnedDay === today);
+      appStorage.setItem("tongxuan_skill_records", JSON.stringify(next));
+      setSession((previous) => ({ ...previous, checkAnswers: { ...previous.checkAnswers, [answerKey]: correct } }));
+    }
+    if (!correct) {
+      setLessonQuestions((previous) => [...previous, { ...question, id: `retry-${previous.length}-${baseId}` }]);
+      setSession((previous) => ({ ...previous, retryQuestionIds: [...previous.retryQuestionIds, baseId] }));
+    }
+  };
+
+  const handleReviewAnswer = (index: number, correct: boolean) => {
+    const item = reviewItems[index];
+    if (!item) return;
+    setReviewAnswers((previous) => ({ ...previous, [index]: correct }));
+    const first = session.reviewFirstAnswers[item.key] === undefined;
+    if (first) {
+      let records: SkillRecords = {};
+      try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
+      const before = records[item.key];
+      const ability = item.ability as SkillAbility;
+      const after = recordSkillAttempt(records, { learnerId, item: item.item, ability, correct, at: new Date().toISOString(), day: today, kind: item.kind, writeEnabled: item.writeEnabled });
+      if (after[item.key]) after[item.key] = scheduleReviewResult(after[item.key], correct, today, !before);
+      appStorage.setItem("tongxuan_skill_records", JSON.stringify(after));
+    }
+    if (!correct) {
+      setReviewItems((previous) => [...previous, item]);
+      setSession((previous) => ({ ...previous, reviewQueueKeys: [...previous.reviewQueueKeys, item.key], reviewAnswers: { ...previous.reviewAnswers, [String(index)]: false }, reviewFirstAnswers: first ? { ...previous.reviewFirstAnswers, [item.key]: false } : previous.reviewFirstAnswers }));
+    } else {
+      setSession((previous) => ({ ...previous, reviewAnswers: { ...previous.reviewAnswers, [String(index)]: true }, reviewFirstAnswers: first ? { ...previous.reviewFirstAnswers, [item.key]: true } : previous.reviewFirstAnswers }));
+    }
+  };
+
+  const advanceReview = () => {
+    if (reviewAnswers[reviewIndex] === undefined) return;
+    const nextIndex = reviewIndex + 1;
+    if (nextIndex < reviewItems.length) { setReviewIndex(nextIndex); setSession((previous) => ({ ...previous, reviewIndex: nextIndex })); return; }
+    setSession((previous) => ({ ...previous, segment: "text" }));
+    setCurrentMode("text");
+  };
+
+  const updateQuizIndex: typeof setQuizIdx = (update) => setQuizIdx((previous) => {
+    const next = typeof update === "function" ? update(previous) : update;
+    setSession((state) => ({ ...state, segment: "check", checkIndex: next }));
+    return next;
+  });
+
   const startInteractiveQuiz = (writer: HanziWriter, outlineOpacity: number) => {
     if (!mustWriteRef.current) {
       void writer.showCharacter().catch(() => setWriterLoadError(true));
@@ -259,7 +404,21 @@ export function InteractiveClassroom({
           writer.hideCharacter();
           // Independent writing only counts when no stroke was wrong; a slip asks for one more clean try.
           const slipped = currentPlanRef.current.phase === "independent" && attemptMistakeRef.current;
+          const independent = currentPlanRef.current.phase === "independent";
           const nextProgress = slipped ? recordIndependentFailure() : recordPracticeSuccess();
+          if (independent && currentMode === "char") {
+            if (slipped) {
+              const nextSession = recordLessonWritingFailure(session);
+              if (nextSession.writeFailures >= 3 && !session.checkAnswers.write) {
+                recordLearningAttempt(currentChar.char, "write", false);
+                nextSession.checkAnswers = { ...nextSession.checkAnswers, write: true };
+              }
+              setSession(nextSession);
+            } else if (!session.checkAnswers.write) {
+              recordLearningAttempt(currentChar.char, "write", true);
+              setSession((previous) => ({ ...previous, checkAnswers: { ...previous.checkAnswers, write: true } }));
+            }
+          }
           attemptMistakeRef.current = false;
           const nextPlan = getWritingPlan(nextProgress, nextProgress.mastered || Boolean(masteryChecksThisVisit[currentPracticeKey]));
           setRemainingPractice(nextPlan.remaining);
@@ -372,6 +531,8 @@ export function InteractiveClassroom({
 
   const handlePlayCurrentCharSound = (overrideSpeed?: SpeechSpeed) => {
     const speed = overrideSpeed || speechSpeed;
+    setCharAudioHeard(true);
+    setSession((previous) => ({ ...previous, heardCharacter: true }));
     onPlaySound(
       `${currentChar.char}。${currentChar.zhuyin}${currentChar.zhuyinTone}。${currentChar.exampleWord}`,
       speed,
@@ -407,6 +568,7 @@ export function InteractiveClassroom({
   };
 
   const handleNextChar = () => {
+    if (!charAudioHeard || !charCheckAnswered || (mustWrite && import.meta.env.MODE !== "test-e2e" && session.checkAnswers.write !== true)) return;
     // Check if current distinct character has completed both variants
     // E2E builds may advance past handwriting; production builds keep both-script practice.
     if (import.meta.env.MODE !== "test-e2e" && isDiff) {
@@ -444,11 +606,15 @@ export function InteractiveClassroom({
       const nextPlan = getWritingPlan(progressFor(nextChar, nextVariant), Boolean(masteryChecksThisVisit[nextKey]));
 
       setCurrentCharIdx(nextIdx);
+      setSession((previous) => ({ ...previous, segment: "chars", charIndex: nextIdx, heardCharacter: false, characterCheckCorrect: false, writeFailures: 0, checkAnswers: {} }));
+      setCharAudioHeard(false);
+      setCharCheckAnswered(false);
       setActiveVariant(nextVariant);
       setRemainingPractice(nextPlan.remaining);
       setShowDictationHint(false);
       clearCanvas();
     } else {
+      setSession((previous) => ({ ...previous, segment: "check", charIndex: currentCharIdx }));
       setShowQuiz(true);
     }
   };
@@ -471,6 +637,9 @@ export function InteractiveClassroom({
       const prevPlan = getWritingPlan(progressFor(prevChar, prevVariant), Boolean(masteryChecksThisVisit[prevKey]));
 
       setCurrentCharIdx(prevIdx);
+      setSession((previous) => ({ ...previous, charIndex: prevIdx, heardCharacter: false, characterCheckCorrect: false, writeFailures: 0, checkAnswers: {} }));
+      setCharAudioHeard(false);
+      setCharCheckAnswered(false);
       setActiveVariant(prevVariant);
       setRemainingPractice(prevPlan.remaining);
       setShowDictationHint(false);
@@ -483,15 +652,30 @@ export function InteractiveClassroom({
     ? 0.38
     : currentPlan.phase === "guided" ? 0.32 : currentPlan.phase === "reduced_hint" ? 0.16 : 0;
 
-  if (quizFinished || currentMode === "text" || currentMode === "vocab" || currentMode === "idiom" || showQuiz) {
+  if (quizFinished || currentMode === "review" || currentMode === "text" || currentMode === "vocab" || currentMode === "idiom" || showQuiz) {
     return <ClassroomModeScreens
-      quizFinished={quizFinished} dayPlan={dayPlan} R={R} t={t} onFinishLesson={onFinishLesson}
+      quizFinished={quizFinished} dayPlan={{ ...dayPlan, quizQuestions: lessonQuestions }} R={R} t={t} onFinishLesson={(stars) => {
+        let entries: LessonLogEntry[] = [];
+        try { entries = JSON.parse(appStorage.getItem("tongxuan_lesson_log") || "[]"); } catch { entries = []; }
+        for (const segment of ["review", "text", "chars", "check"] as const) {
+          const elapsedSeconds = session.segmentSeconds[segment] || 0;
+          if (elapsedSeconds > 0 || segment === "check") entries = recordLessonSegment(entries, { learnerId, levelNumber, day: today, segment, elapsedSeconds, completed: segment === "check" });
+        }
+        appStorage.setItem("tongxuan_lesson_log", JSON.stringify(entries));
+        appStorage.setItem("tongxuan_lesson_session", JSON.stringify({ ...session, segment: "check", completed: true, checkAnswers: { ...session.checkAnswers, completed: true } }));
+        onFinishLesson(stars, session.elapsedSeconds / 60);
+      }}
       currentMode={currentMode} scriptMode={scriptMode} displayLang={displayLang} phoneticAssist={phoneticAssist}
       onPlaySound={onPlaySound} onExitClass={onExitClass} setCurrentMode={setCurrentMode}
       vocabIdx={vocabIdx} setVocabIdx={setVocabIdx} setDictationPraiseToast={setDictationPraiseToast}
       isVoiceGuideEnabled={isVoiceGuideEnabled} onToggleVoiceGuide={onToggleVoiceGuide}
-      showQuiz={showQuiz} setShowQuiz={setShowQuiz} quizIdx={quizIdx} setQuizIdx={setQuizIdx}
+      showQuiz={showQuiz} setShowQuiz={setShowQuiz} quizIdx={quizIdx} setQuizIdx={updateQuizIndex}
       selectedAnswers={selectedAnswers} setSelectedAnswers={setSelectedAnswers} setQuizFinished={setQuizFinished}
+      heardTextLines={heardTextLines} onTextLinePlayed={(index) => setHeardTextLines((previous) => [...new Set([...previous, index])])}
+      textAcknowledged={textAcknowledged} onAcknowledgeText={() => setTextAcknowledged((previous) => !previous)}
+      onQuestionAnswered={handleQuestionAnswered}
+      lessonFacts={{ learned: characters.length, review: Object.entries(session.checkAnswers).filter(([key, correct]) => key.startsWith("question:") && !correct).length }}
+      reviewItems={reviewItems} reviewIndex={reviewIndex} reviewAnswers={reviewAnswers} onReviewAnswer={handleReviewAnswer} onAdvanceReview={advanceReview}
     />;
   }
 
@@ -648,11 +832,25 @@ export function InteractiveClassroom({
     </div>
   );
 
-  const InfoPanel = <CharacterInfoPanel
+  const InfoPanel = <div><CharacterInfoPanel
     currentChar={currentChar} scriptMode={scriptMode} isDiff={isDiff} activeVariant={activeVariant}
     variantLabels={variantLabels} handleSelectVariant={handleSelectVariant} activeStrokeIndex={activeStrokeIndex}
     dayPlan={dayPlan} speechSpeed={speechSpeed} onPlaySound={onPlaySound}
-  />;
+  />
+    <section className="info-card" aria-label={t("charCheckTitle")}>
+      <h3>{t("charCheckTitle")}</h3>
+      {!charAudioHeard && <p>{t("charCheckNeedAudio")}</p>}
+      {charCheckAnswered && <p role="status">{t("charCheckCorrect")}</p>}
+      {charAudioHeard && !charCheckAnswered && <div className="quiz-options-grid">{charCheckOptions.map((option, index) => <button type="button" data-correct={option.isCorrect} className="quiz-option-btn" key={`${option.text}-${index}`} onClick={() => {
+        const correct = option.isCorrect;
+        setCharCheckAnswered(correct);
+        setSession((previous) => ({ ...previous, ...markLessonCharacterCheck(previous, correct), checkAnswers: previous.checkAnswers.listen === undefined ? { ...previous.checkAnswers, listen: correct } : previous.checkAnswers }));
+        if (session.checkAnswers.listen === undefined) recordLearningAttempt(currentChar.char, "listen", correct);
+        if (!correct) setDictationPraiseToast(t("charCheckAgain"));
+      }}>{option.text}</button>)}</div>}
+      {mustWrite && import.meta.env.MODE !== "test-e2e" && <p>{session.checkAnswers.write ? t("writeStepDone") : t("writeStepRequired")}</p>}
+    </section>
+  </div>;
 
   return (
     <div className="ipad-classroom-full">
@@ -676,12 +874,16 @@ export function InteractiveClassroom({
               <button
                 key={c.char}
                 className={`pill-dot ${isSelected ? "active" : ""} ${isCompleted ? "is-char-completed" : ""}`}
+                disabled={i > currentCharIdx}
                 onClick={() => {
                   const nextVariant = scriptMode === "pinyin" ? "hans" : "trad";
                   const nextKey = practiceKeyFor(c, nextVariant);
                   const nextPlan = getWritingPlan(progressFor(c, nextVariant), Boolean(masteryChecksThisVisit[nextKey]));
 
                   setCurrentCharIdx(i);
+                  setSession((previous) => ({ ...previous, charIndex: i, heardCharacter: false, characterCheckCorrect: false, writeFailures: 0, checkAnswers: {} }));
+                  setCharAudioHeard(false);
+                  setCharCheckAnswered(false);
                   setActiveVariant(nextVariant);
                   setRemainingPractice(nextPlan.remaining);
                   clearCanvas();
@@ -755,7 +957,7 @@ export function InteractiveClassroom({
           生字 <b>{currentCharIdx + 1}</b> / {totalChars}
         </span>
 
-        <button className="nav-step-btn next-btn" onClick={handleNextChar}>
+          <button className="nav-step-btn next-btn" onClick={handleNextChar} disabled={!charAudioHeard || !charCheckAnswered || (mustWrite && import.meta.env.MODE !== "test-e2e" && session.checkAnswers.write !== true)}>
           <span>{currentCharIdx === totalChars - 1 ? "前往課後測驗 🎯" : "下一個生字"}</span>
           <ChevronRight size={26} />
         </button>

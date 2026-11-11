@@ -1,24 +1,31 @@
 import { useEffect,type Dispatch,type ReactNode,type SetStateAction } from "react";
 import { Volume2, Play, ChevronLeft, ChevronRight, X, Check, VolumeX } from "lucide-react";
 import type { SpeechSpeed, DailyDayPlan, DisplayLang, PhoneticAssist, ScriptMode } from "./types";
+import type { QuizQuestion } from "./types";
 import { ListenButton } from "../learning/ListenButton";
 import { LessonRuby } from "../learning/LessonRuby";
 import { BOOK1_READINGS } from "../../data/book1";
 import { VOICE_PHRASES } from "../../data/voicePhrases";
+import { ReviewWritingCanvas } from "./ReviewWritingCanvas";
 
 type Props = {
   quizFinished: boolean; dayPlan: DailyDayPlan; R: (text: string) => ReactNode;
   t: (key: string, values?: Record<string, string | number>) => string;
-  onFinishLesson: (stars: number) => void; currentMode: "text" | "char" | "vocab" | "idiom";
+  onFinishLesson: (stars: number) => void; currentMode: "review" | "text" | "char" | "vocab" | "idiom";
   scriptMode: ScriptMode; displayLang: DisplayLang; phoneticAssist: PhoneticAssist;
   onPlaySound: (text: string, speed?: SpeechSpeed, force?: boolean) => void; onExitClass: () => void;
-  setCurrentMode: Dispatch<SetStateAction<"text" | "char" | "vocab" | "idiom">>;
+  setCurrentMode: Dispatch<SetStateAction<"review" | "text" | "char" | "vocab" | "idiom">>;
   vocabIdx: number; setVocabIdx: Dispatch<SetStateAction<number>>;
   setDictationPraiseToast: Dispatch<SetStateAction<string | null>>;
   isVoiceGuideEnabled: boolean; onToggleVoiceGuide?: () => void;
   showQuiz: boolean; setShowQuiz: Dispatch<SetStateAction<boolean>>; quizIdx: number;
   setQuizIdx: Dispatch<SetStateAction<number>>; selectedAnswers: Record<number, number>;
   setSelectedAnswers: Dispatch<SetStateAction<Record<number, number>>>; setQuizFinished: Dispatch<SetStateAction<boolean>>;
+  heardTextLines: number[]; onTextLinePlayed: (index: number) => void; textAcknowledged: boolean; onAcknowledgeText: () => void;
+  onQuestionAnswered: (question: QuizQuestion, correct: boolean) => void;
+  lessonFacts: { learned: number; review: number };
+  reviewItems: Array<{ item: string; ability: "recognize" | "listen" | "write"; kind: "character" | "word"; levelNumber: number; question?: QuizQuestion }>;
+  reviewIndex: number; reviewAnswers: Record<number, boolean>; onReviewAnswer: (index: number, correct: boolean) => void; onAdvanceReview: () => void;
 };
 
 export function ClassroomModeScreens({
@@ -26,18 +33,26 @@ export function ClassroomModeScreens({
   onPlaySound, onExitClass, setCurrentMode, vocabIdx, setVocabIdx, setDictationPraiseToast,
   isVoiceGuideEnabled, onToggleVoiceGuide, showQuiz, setShowQuiz, quizIdx, setQuizIdx,
   selectedAnswers, setSelectedAnswers, setQuizFinished,
+  heardTextLines, onTextLinePlayed, textAcknowledged, onAcknowledgeText,
+  onQuestionAnswered,
+  lessonFacts,
+  reviewItems, reviewIndex, reviewAnswers, onReviewAnswer, onAdvanceReview,
 }: Props): ReactNode {
   const activeQuestion = dayPlan.quizQuestions[quizIdx];
   useEffect(() => {
     if (showQuiz && !quizFinished && activeQuestion?.speechKey) onPlaySound(t(activeQuestion.speechKey, activeQuestion.promptValues), "normal", true);
   }, [showQuiz, quizFinished, activeQuestion?.id]);
+  const activeReview = reviewItems[reviewIndex];
+  useEffect(() => {
+    if (currentMode === "review" && activeReview?.question?.speechKey) onPlaySound(t(activeReview.question.speechKey, activeReview.question.promptValues), "normal", true);
+  }, [currentMode, activeReview?.question?.id]);
 
   if (quizFinished) {
     return (
       <div className="classroom-finish-screen">
         <div className="finish-celebration-card">
           <h2>{R(t("lessonDoneTitle"))}</h2>
-          <p>{R(t("lessonDoneFact"))}</p>
+          <p>{R(t("lessonDoneFact", lessonFacts))}</p>
           <button
             className="finish-return-btn"
             onClick={() => onFinishLesson(0)}
@@ -47,6 +62,26 @@ export function ClassroomModeScreens({
         </div>
       </div>
     );
+  }
+
+  if (currentMode === "review") {
+    const answer = reviewAnswers[reviewIndex];
+    return <div className="ipad-classroom-full lesson-review-screen" data-review-target={activeReview?.item} data-review-level={activeReview?.levelNumber}>
+      <header className="classroom-topbar"><button className="classroom-back-btn" onClick={onExitClass}><X size={24} /><span>{R(t("exitClass"))}</span></button>
+        <div className="classroom-progress-info"><strong>{t("reviewTitle")}</strong><span className="char-step-pill">{reviewIndex + 1} / {reviewItems.length}</span></div><span />
+      </header>
+      <main className="classroom-stage"><div className="stage-step-card">
+        {activeReview?.ability === "write" ? <><h2>{t("reviewWritePrompt")}</h2><ReviewWritingCanvas character={activeReview.item} clearLabel={t("reviewClear")} doneLabel={t("reviewDone")} writeLabel={t("reviewWritePrompt")} onComplete={() => { if (answer === undefined) onReviewAnswer(reviewIndex, true); }} /></> : <>
+          <h2>{t("reviewListenPrompt")}</h2>
+          <h3>{activeReview?.question?.promptKey ? t(activeReview.question.promptKey, activeReview.question.promptValues) : activeReview?.question?.prompt}</h3>
+          {activeReview?.question?.audioText && <ListenButton key={activeReview.question.id} text={activeReview.question.audioText} onPlay={(text) => onPlaySound(text, "listen", true)} />}
+          <div className="quiz-options-grid">{activeReview?.question?.options.map((option, index) => <button type="button" key={`${option.text}-${index}`} className="quiz-option-btn" data-correct={option.isCorrect} disabled={answer !== undefined} onClick={() => onReviewAnswer(reviewIndex, option.isCorrect)}>{option.text}</button>)}</div>
+          {answer === false && <p>{activeReview?.question?.options.find((option) => option.isCorrect)?.text}</p>}
+        </>}
+        {answer !== undefined && <p role="status">{answer ? t("reviewQuestionCorrect") : t("reviewQuestionWrong")}</p>}
+      </div></main>
+      <footer className="classroom-footer"><span /><button className="nav-step-btn next-btn" disabled={answer === undefined} onClick={onAdvanceReview}>{t("reviewContinue")}</button></footer>
+    </div>;
   }
 
   // VOCABULARY MODE
@@ -69,17 +104,17 @@ export function ClassroomModeScreens({
           <div className="classroom-topbar-actions-right" />
         </header>
 
-        <main className="classroom-stage">
+        <main className="classroom-stage lesson-text-stage">
           <section className="tx-lesson-text" aria-label="課文">
             <p className="tx-lesson-text-hint">點一句就能聽。先聽一聽、讀一讀，再去學生字。</p>
-            <button type="button" className="tx-lesson-text-all" onClick={() => onPlaySound(lines.map(lineText).join("。"), "listen", true)}>
+            <button type="button" className="tx-lesson-text-all" onClick={() => { lines.forEach((_, index) => onTextLinePlayed(index)); onPlaySound(lines.map(lineText).join("。"), "listen", true); }}>
               <Volume2 size={22} aria-hidden="true" /> 全部聽一次
             </button>
             <ol className="tx-lesson-lines">
               {lines.map((line, index) => (
                 <li key={`${index}-${line.text}`} className={`tx-lesson-line ${line.speaker ? `is-speaker-${line.speaker.toLowerCase()}` : "is-sentence"}`}>
                   {line.speaker && <span className="tx-lesson-speaker" aria-hidden="true">{line.speaker}</span>}
-                  <button type="button" className="tx-lesson-line-button" onClick={() => onPlaySound(lineText(line), "listen", true)}>
+                  <button type="button" className="tx-lesson-line-button" onClick={() => { onTextLinePlayed(index); onPlaySound(lineText(line), "listen", true); }}>
                     <span className="tx-lesson-line-text" lang={useSimplified ? "zh-Hans" : "zh-Hant"}><LessonRuby text={lineText(line)} readings={BOOK1_READINGS} assist={phoneticAssist} /></span>
                     {line.en && displayLang !== "zh-Hant" && displayLang !== "zh-Hans" && <small className="tx-lesson-line-en">{line.en}</small>}
                   </button>
@@ -90,9 +125,11 @@ export function ClassroomModeScreens({
         </main>
 
         <footer className="classroom-footer">
-          <span />
-          <button className="nav-step-btn next-btn is-calling-soft" onClick={() => setCurrentMode("char")}>
-            <span>開始學生字</span>
+          <button type="button" className="nav-step-btn" aria-pressed={textAcknowledged} onClick={onAcknowledgeText}>
+            {textAcknowledged ? t("textReadAcknowledged") : t("textReadAcknowledge")}
+          </button>
+          <button className="nav-step-btn next-btn is-calling-soft" disabled={heardTextLines.length < lines.length || !textAcknowledged} onClick={() => setCurrentMode("char")}>
+            <span>{t("textContinue")}</span>
             <ChevronRight size={24} />
           </button>
         </footer>
@@ -375,9 +412,11 @@ export function ClassroomModeScreens({
                       <button
                         key={optIdx}
                         className={btnClass}
+                        data-correct={opt.isCorrect}
                         onClick={() => {
                           if (!hasAnswered) {
                             setSelectedAnswers((prev) => ({ ...prev, [quizIdx]: optIdx }));
+                            onQuestionAnswered(currQ, Boolean(opt.isCorrect));
                             if (opt.isCorrect) {
                               onPlaySound(VOICE_PHRASES.answerCorrect);
                             } else {

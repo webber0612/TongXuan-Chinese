@@ -161,8 +161,8 @@ export function ChildPortalPage(props: ChildPortalProps) {
         t={t}
         initialStep={classroomInitialStep}
         onPlaySound={playSound}
-        onFinishLesson={(earnedStars) => {
-          recordLevelCompleted(selectedLevelNum, selectedDay?.themeTitle, earnedStars, null, selectedDay.estimatedMinutes || 25, 10, true);
+        onFinishLesson={(earnedStars, measuredMinutes) => {
+          recordLevelCompleted(selectedLevelNum, selectedDay?.themeTitle, earnedStars, null, measuredMinutes, 0, false);
           setInClassroom(false);
         }}
         onExitClass={() => setInClassroom(false)}
@@ -295,6 +295,7 @@ export function ChildPortalPage(props: ChildPortalProps) {
       {quizModalOpen && activeQuizTargetLevel && (
         <StageQuizExamModal
           targetLevel={activeQuizTargetLevel}
+          learnerId={activeLearnerId}
           scriptMode={scriptMode}
           displayLang={displayLang}
           phoneticAssist={phoneticAssist}

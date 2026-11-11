@@ -37,6 +37,7 @@ const validators: Record<string, Validator> = {
   tongxuan_deleted_learner_ids: (value) => record(value) && Object.values(value).every(iso),
   tongxuan_skill_records: (value) => record(value),
   tongxuan_lesson_log: (value) => array(value),
+  tongxuan_lesson_session: (value) => record(value),
   tongxuan_drive_sync_status: (value) => record(value) && ["idle", "syncing", "synced", "relink", "error"].includes(String(value.state)),
 };
 const stringValidators: Record<string, Validator> = {
