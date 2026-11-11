@@ -722,6 +722,18 @@
       "sizeBytes": 2834
     },
     {
+      "path": "docs/codex-tasks/2026-11-learning-core.md",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "bbceaa7efb805c21a20f26591a37dd5fa73ee9cc4f6add81b8ed1a5a39b0f81a",
+      "sizeBytes": 16368
+    },
+    {
       "path": "docs/codex-tasks/2026-11-m1-foundation-report.md",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [],
@@ -820,6 +832,18 @@
       "digestMode": "TEXT_LF_NORMALIZED",
       "sha256": "238bc5c1e6792feefafc82c410da5b53d6229a1893a18444e3360203d645cbd6",
       "sizeBytes": 18394
+    },
+    {
+      "path": "docs/learning-core-spec.md",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "4c5a1bfd4d92bd07357fa2a903891e875ffd4826fd69f5aa73a25da93ff211f3",
+      "sizeBytes": 10644
     },
     {
       "path": "docs/learning-loop-v1.md",
