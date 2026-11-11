@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addCalendarDays, masteryLevel, REVIEW_INTERVALS, scheduleReviewResult, selectDueReviewItems } from "./reviewScheduler";
+import { addCalendarDays, masteryLevel, recordScheduledAttempt, REVIEW_INTERVALS, scheduleReviewResult, selectDueReviewItems } from "./reviewScheduler";
 import type { SkillRecord } from "./skillRecords";
 
 const record = (overrides: Partial<SkillRecord> = {}): SkillRecord => ({ learnerId: "kid", item: "你", ability: "recognize", attempts: [{ correct: true, at: "2026-01-01T00:00:00.000Z" }], totalAttempts: 2, totalCorrect: 2, intervalIndex: 0, dueDay: "2026-01-01", firstLearnedDay: "2025-12-30", updatedAt: "2026-01-01T00:00:00.000Z", ...overrides });
@@ -25,6 +25,15 @@ describe("review scheduler", () => {
     expect(masteryLevel(record(), "2026-01-02")).toBe("practicing");
   });
 
+  it("applies new-learning and review dates consistently through the shared attempt helper", () => {
+    let records = recordScheduledAttempt({}, { learnerId: "kid", item: "你", ability: "listen", kind: "character", correct: true, at: "2026-02-01T10:00:00.000Z", day: "2026-02-01" });
+    expect(records["kid::你::listen"].dueDay).toBe("2026-02-02");
+    records = recordScheduledAttempt(records, { learnerId: "kid", item: "你", ability: "listen", kind: "character", correct: true, at: "2026-02-01T10:05:00.000Z", day: "2026-02-01" });
+    expect(records["kid::你::listen"]).toMatchObject({ intervalIndex: 0, dueDay: "2026-02-02", totalAttempts: 2 });
+    records = recordScheduledAttempt(records, { learnerId: "kid", item: "你", ability: "listen", kind: "character", correct: true, at: "2026-02-02T10:00:00.000Z", day: "2026-02-02" });
+    expect(records["kid::你::listen"]).toMatchObject({ intervalIndex: 1, dueDay: "2026-02-05", totalAttempts: 3 });
+  });
+
   it("selects at most ten due earlier items in priority order and caps writing at two", () => {
     const catalog = Array.from({ length: 14 }, (_, index) => ({ learnerId: "kid", item: `字${index}`, ability: index < 5 ? "write" as const : "recognize" as const, kind: "character" as const, levelNumber: 1, writeEnabled: true }));
     const records = Object.fromEntries(catalog.map((candidate, index) => [`kid::${candidate.item}::${candidate.ability}`, record({ item: candidate.item, ability: candidate.ability, dueDay: "2026-01-01", attempts: [{ correct: index !== 5, at: `2026-01-${String(index + 1).padStart(2, "0")}T00:00:00.000Z` }, { correct: true, at: "2026-01-31T00:00:00.000Z" }] })]));
@@ -34,6 +43,17 @@ describe("review scheduler", () => {
     expect(selected[0].item).toBe("字5");
     expect(selected.filter((item) => item.ability === "write")).toHaveLength(2);
     expect(selectDueReviewItems(records, catalog, "kid", "2026-02-01", 1)).toEqual([]);
+  });
+
+  it("prioritizes a latest miss, then needs-help items, then the oldest due date", () => {
+    const catalog = ["miss", "help", "old", "recent"].map((item) => ({ learnerId: "kid", item, ability: "recognize" as const, kind: "character" as const, levelNumber: 1 }));
+    const records = {
+      "kid::miss::recognize": record({ item: "miss", dueDay: "2026-01-20", attempts: [{ correct: false, at: "2026-02-01T00:00:00.000Z" }] }),
+      "kid::help::recognize": record({ item: "help", dueDay: "2026-01-05", attempts: [{ correct: false, at: "2026-01-01T00:00:00.000Z" }, { correct: true, at: "2026-01-02T00:00:00.000Z" }, { correct: false, at: "2026-01-03T00:00:00.000Z" }, { correct: true, at: "2026-01-04T00:00:00.000Z" }, { correct: true, at: "2026-01-05T00:00:00.000Z" }] }),
+      "kid::old::recognize": record({ item: "old", dueDay: "2026-01-01" }),
+      "kid::recent::recognize": record({ item: "recent", dueDay: "2026-01-10" }),
+    };
+    expect(selectDueReviewItems(records, catalog, "kid", "2026-02-02", 2).map((item) => item.item)).toEqual(["miss", "help", "old", "recent"]);
   });
 
   it("keeps each day's review queue under ten while revisiting lesson-one characters three times in fourteen days", () => {

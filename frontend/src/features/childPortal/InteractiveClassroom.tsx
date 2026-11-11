@@ -31,11 +31,11 @@ import { CharacterInfoPanel } from "./CharacterInfoPanel";
 import { localDayKey } from "../home/homeModel";
 import { createLessonSession, resumeLessonSession, recordLessonWritingFailure, markLessonCharacterCheck } from "../../lib/learning/lessonSession";
 import type { LessonSession } from "../../lib/learning/lessonSession";
-import { recordSkillAttempt, type SkillAbility, type SkillRecords } from "../../lib/learning/skillRecords";
+import type { SkillAbility, SkillRecords } from "../../lib/learning/skillRecords";
 import { recordLessonSegment, type LessonLogEntry } from "../../lib/learning/lessonLog";
 import { BOOK1_LEVELS } from "../../data/book1";
 import { createLessonCheckQuestions, createLearningQuestion, type LearningQuestionItem } from "../../lib/learning/questionBank";
-import { selectDueReviewItems, scheduleReviewResult, type ReviewCandidate } from "../../lib/learning/reviewScheduler";
+import { selectDueReviewItems, recordScheduledAttempt, type ReviewCandidate } from "../../lib/learning/reviewScheduler";
 
 type ReviewWork = ReviewCandidate & { key: string; question?: ReturnType<typeof createLearningQuestion> };
 function buildReviewQueue(learnerId: string, levelNumber: number, today: string, phoneticAssist: PhoneticAssist, persistedKeys: string[] = []): ReviewWork[] {
@@ -284,10 +284,7 @@ export function InteractiveClassroom({
   const recordLearningAttempt = (item: string, ability: "listen" | "write", correct: boolean) => {
     let records: SkillRecords = {};
     try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
-    const previous = records[`${learnerId}::${item}::${ability}`];
-    const next = recordSkillAttempt(records, { learnerId, item, ability, correct, at: new Date().toISOString(), day: today, kind: "character", writeEnabled: ability !== "write" || mustWrite });
-    const key = `${learnerId}::${item}::${ability}`;
-    if (next[key]) next[key] = scheduleReviewResult(next[key], correct, today, !previous || previous.firstLearnedDay === today);
+    const next = recordScheduledAttempt(records, { learnerId, item, ability, correct, at: new Date().toISOString(), day: today, kind: "character", writeEnabled: ability !== "write" || mustWrite });
     appStorage.setItem("tongxuan_skill_records", JSON.stringify(next));
   };
 
@@ -299,10 +296,7 @@ export function InteractiveClassroom({
     if (session.checkAnswers[answerKey] === undefined) {
       let records: SkillRecords = {};
       try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
-      const key = `${learnerId}::${target.item}::${target.ability}`;
-      const previous = records[key];
-      const next = recordSkillAttempt(records, { learnerId, item: target.item, ability: target.ability as "listen" | "recognize", correct, at: new Date().toISOString(), day: today, kind: target.kind });
-      if (next[key]) next[key] = scheduleReviewResult(next[key], correct, today, !previous || previous.firstLearnedDay === today);
+      const next = recordScheduledAttempt(records, { learnerId, item: target.item, ability: target.ability as "listen" | "recognize", correct, at: new Date().toISOString(), day: today, kind: target.kind });
       appStorage.setItem("tongxuan_skill_records", JSON.stringify(next));
       setSession((previous) => ({ ...previous, checkAnswers: { ...previous.checkAnswers, [answerKey]: correct } }));
     }
@@ -320,10 +314,8 @@ export function InteractiveClassroom({
     if (first) {
       let records: SkillRecords = {};
       try { records = JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}"); } catch { records = {}; }
-      const before = records[item.key];
       const ability = item.ability as SkillAbility;
-      const after = recordSkillAttempt(records, { learnerId, item: item.item, ability, correct, at: new Date().toISOString(), day: today, kind: item.kind, writeEnabled: item.writeEnabled });
-      if (after[item.key]) after[item.key] = scheduleReviewResult(after[item.key], correct, today, !before);
+      const after = recordScheduledAttempt(records, { learnerId, item: item.item, ability, correct, at: new Date().toISOString(), day: today, kind: item.kind, writeEnabled: item.writeEnabled });
       appStorage.setItem("tongxuan_skill_records", JSON.stringify(after));
     }
     if (!correct) {

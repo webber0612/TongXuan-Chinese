@@ -7088,8 +7088,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "c24f35846dd8e58e0be997f2e65ce7ce38ceb4c22e5f179459252043609de983",
-      "sizeBytes": 48619
+      "sha256": "1ae2f0cf38479be24f06bd37f15b01427d8a6d44b9ad4e890300f4f1e974f861",
+      "sizeBytes": 47973
     },
     {
       "path": "frontend/src/features/childPortal/dayPlan.ts",
@@ -7481,6 +7481,18 @@
       "digestMode": "TEXT_LF_NORMALIZED",
       "sha256": "f6712bee728f7268791970ea73016612a6977f958ff3c3c292214bee984acbc1",
       "sizeBytes": 5116
+    },
+    {
+      "path": "frontend/src/lib/learning/reviewScheduler.test.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "c924475ced5c3f9ed1c6baf3c72215c8cceab13d1681f164d155b420c6e85539",
+      "sizeBytes": 6873
     },
     {
       "path": "frontend/src/lib/learning/shuffle.test.ts",

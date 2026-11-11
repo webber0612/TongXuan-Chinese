@@ -6,8 +6,8 @@ import type { CourseLevel, QuizQuestionItem } from "../../../data/learningPathDa
 import type { DisplayLang, PhoneticAssist, PinkyPromisePact, ScriptMode, SpeechSpeed } from "../types";
 import { createStageQuestionPaper } from "../../../lib/learning/questionBank";
 import { appStorage } from "../../../lib/storage";
-import { recordSkillAttempt, type SkillRecords } from "../../../lib/learning/skillRecords";
-import { scheduleReviewResult } from "../../../lib/learning/reviewScheduler";
+import type { SkillRecords } from "../../../lib/learning/skillRecords";
+import { recordScheduledAttempt } from "../../../lib/learning/reviewScheduler";
 import { localDayKey } from "../../home/homeModel";
 
 export function StageQuizExamModal({ targetLevel, scriptMode, displayLang, phoneticAssist, learnerId, learnerName, R, t, playSound, onClose, onPassExam }: {
@@ -41,11 +41,8 @@ export function StageQuizExamModal({ targetLevel, scriptMode, displayLang, phone
       for (const question of questions) {
         const target = question.learningTarget;
         if (!target) continue;
-        const previous = records[`${learnerId}::${target.item}::${target.ability}`];
         const correct = Boolean(question.options[answers[question.id]]?.isCorrect);
-        records = recordSkillAttempt(records, { learnerId, item: target.item, ability: target.ability as "listen" | "recognize", correct, at: new Date().toISOString(), day: localDayKey(new Date()), kind: target.kind });
-        const key = `${learnerId}::${target.item}::${target.ability}`;
-        if (records[key]) records[key] = scheduleReviewResult(records[key], correct, localDayKey(new Date()), !previous || previous.firstLearnedDay === localDayKey(new Date()));
+        records = recordScheduledAttempt(records, { learnerId, item: target.item, ability: target.ability as "listen" | "recognize", correct, at: new Date().toISOString(), day: localDayKey(new Date()), kind: target.kind });
       }
       appStorage.setItem("tongxuan_skill_records", JSON.stringify(records));
     }

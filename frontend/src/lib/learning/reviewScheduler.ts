@@ -1,4 +1,4 @@
-import type { SkillAbility, SkillRecord } from "./skillRecords";
+import { recordSkillAttempt, type SkillAbility, type SkillRecord, type SkillRecords } from "./skillRecords";
 
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30] as const;
 export type MasteryLevel = "needs_help" | "mastered" | "new" | "practicing";
@@ -19,6 +19,18 @@ export function scheduleReviewResult(record: SkillRecord, correct: boolean, toda
   if (isFirstLearning) return { ...record, intervalIndex: 0, dueDay: addCalendarDays(today, 1) };
   const intervalIndex = correct ? Math.min(REVIEW_INTERVALS.length - 1, record.intervalIndex + 1) : 0;
   return { ...record, intervalIndex, dueDay: addCalendarDays(today, correct ? REVIEW_INTERVALS[intervalIndex] : 1) };
+}
+
+/** Records an attempt and applies the next due date using the same rules in every learning flow. */
+export function recordScheduledAttempt(
+  records: SkillRecords,
+  input: Parameters<typeof recordSkillAttempt>[1],
+): SkillRecords {
+  const key = `${input.learnerId}::${input.item}::${input.ability}`;
+  const previous = records[key];
+  const next = recordSkillAttempt(records, input);
+  if (next[key]) next[key] = scheduleReviewResult(next[key], input.correct, input.day, !previous || previous.firstLearnedDay === input.day);
+  return next;
 }
 
 export function masteryLevel(record: SkillRecord, today: string): MasteryLevel {
