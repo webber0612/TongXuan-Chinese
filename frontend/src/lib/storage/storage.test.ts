@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_WRITING_PROGRESS } from "../adaptiveWriting";
-import { appStorage, getLearners, getWritingProgress, migrate, SCHEMA_VERSION, setLearners, setWritingProgress, STORAGE_ERROR_KEY } from "./index";
+import { appStorage, getLearners, getLessonLog, getSkillRecords, getWritingProgress, migrate, SCHEMA_VERSION, setLearners, setLessonLog, setSkillRecords, setWritingProgress, STORAGE_ERROR_KEY } from "./index";
+import { skillRecordKey } from "../learning/skillRecords";
 
 const learner = {
   id: "child-1", name: "小安", avatar: "🐼", scriptMode: "dual" as const,
@@ -23,6 +24,20 @@ describe("versioned local storage", () => {
     expect(getLearners()[0].points).toEqual({ coins: 7, stars: 3 });
     expect(getLearners()[0].book1Progress?.[0].updatedAt).toBeTruthy();
     expect(getWritingProgress()["child-1::你::trad"].updatedAt).toBeTruthy();
+  });
+
+  it("migrates schema v1 to v2 with a backup and an idempotent mastered-writing seed", () => {
+    localStorage.setItem("tongxuan_schema_version", "1");
+    localStorage.setItem("tongxuan_learners_list", JSON.stringify([learner]));
+    localStorage.setItem("tongxuan_writing_progress_v2", JSON.stringify({ "child-1::你::trad": { guidedSuccesses: 2, reducedHintSuccesses: 1, independentSuccesses: 1, independentFailures: 0, mastered: true } }));
+    migrate();
+    const backup = localStorage.getItem("tongxuan_backup_1");
+    expect(localStorage.getItem("tongxuan_schema_version")).toBe("2");
+    expect(JSON.parse(backup!).tongxuan_writing_progress_v2).toContain("mastered");
+    expect(getSkillRecords()[skillRecordKey("child-1", "你", "write")]).toMatchObject({ totalAttempts: 4, totalCorrect: 4, attempts: [{ correct: true }] });
+    migrate();
+    expect(localStorage.getItem("tongxuan_backup_1")).toBe(backup);
+    expect(getSkillRecords()[skillRecordKey("child-1", "你", "write")].totalAttempts).toBe(4);
   });
 
   it("records malformed JSON and missing required fields without throwing", () => {
@@ -102,5 +117,22 @@ describe("versioned local storage", () => {
     localStorage.setItem("tongxuan_learners_list", original);
     getLearners();
     expect(localStorage.getItem("tongxuan_backup_repaired_tongxuan_learners_list")).toBe(original);
+  });
+
+  it("repairs malformed skill records and lesson log entries individually", () => {
+    localStorage.setItem("tongxuan_skill_records", JSON.stringify({
+      "child-1::你::listen": { learnerId: "child-1", item: "你", ability: "listen", attempts: [], totalAttempts: 0, totalCorrect: 0, intervalIndex: 0, dueDay: "2026-11-01", firstLearnedDay: "2026-11-01", updatedAt: "2026-11-01T00:00:00Z" },
+      broken: { learnerId: "", item: "壞", ability: "write" },
+    }));
+    expect(Object.keys(getSkillRecords())).toEqual(["child-1::你::listen"]);
+    localStorage.setItem("tongxuan_lesson_log", JSON.stringify([
+      { learnerId: "child-1", levelNumber: 1, day: "2026-11-01", segments: { text: 20 }, completed: false },
+      { learnerId: "", levelNumber: 0, day: "bad", segments: {}, completed: false },
+    ]));
+    expect(getLessonLog()).toHaveLength(1);
+    setSkillRecords({});
+    setLessonLog([]);
+    expect(getSkillRecords()).toEqual({});
+    expect(getLessonLog()).toEqual([]);
   });
 });

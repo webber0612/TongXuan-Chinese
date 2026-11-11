@@ -1,4 +1,4 @@
-import { appStorage, getDeletedLearnerIds, getLearners, getWritingProgress, SCHEMA_VERSION } from "./storage";
+import { appStorage, getDeletedLearnerIds, getLearners, getLessonLog, getSkillRecords, getWritingProgress, SCHEMA_VERSION, setLessonLog, setSkillRecords } from "./storage";
 import { mergeSyncPayloads, normalizeSyncPayload, type SyncPayload, type LegacySyncPayload } from "./sync/merge";
 export type { SyncPayload } from "./sync/merge";
 /**
@@ -169,6 +169,8 @@ export async function requestDriveAccessToken(): Promise<GoogleDriveAuth> {
 export function getLocalProgressPayload(): SyncPayload {
   const learners = getLearners();
   const writingProgress = getWritingProgress();
+  const skillRecords = getSkillRecords();
+  const lessonLog = getLessonLog();
   const deletedLearnerIds = getDeletedLearnerIds();
   const readJson = (key: string): unknown => {
     try { return JSON.parse(appStorage.getItem(key) || "null"); } catch { return null; }
@@ -176,13 +178,15 @@ export function getLocalProgressPayload(): SyncPayload {
   const preferencesUpdatedAt = appStorage.getItem("tongxuan_preferences_updated_at") || "1970-01-01T00:00:00.000Z";
   const rewardsUpdatedAt = appStorage.getItem("tongxuan_rewards_updated_at") || "1970-01-01T00:00:00.000Z";
   const customRewardsUpdatedAt = appStorage.getItem("tongxuan_custom_rewards_updated_at") || "1970-01-01T00:00:00.000Z";
-  const stamps = [preferencesUpdatedAt, rewardsUpdatedAt, customRewardsUpdatedAt, ...Object.values(deletedLearnerIds), ...learners.map((learner) => learner.updatedAt), ...Object.values(writingProgress).map((entry) => entry.updatedAt)];
+  const stamps = [preferencesUpdatedAt, rewardsUpdatedAt, customRewardsUpdatedAt, ...Object.values(deletedLearnerIds), ...learners.map((learner) => learner.updatedAt), ...Object.values(writingProgress).map((entry) => entry.updatedAt), ...Object.values(skillRecords).map((entry) => entry.updatedAt)];
   const updatedAt = stamps.filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || "1970-01-01T00:00:00.000Z";
   return normalizeSyncPayload({
-    version: 2, schemaVersion: SCHEMA_VERSION, updatedAt, learners,
+    version: 3, schemaVersion: SCHEMA_VERSION, updatedAt, learners,
     deletedLearnerIds,
     activeLearnerId: appStorage.getItem("tongxuan_active_learner_id") || "learner-1",
     writingProgress,
+    skillRecords,
+    lessonLog,
     rewardsCatalog: readJson("tongxuan_expert_rewards_catalog"),
     customRewardsCatalog: readJson("tongxuan_custom_rewards_catalog"),
     rewardsUpdatedAt, customRewardsUpdatedAt,
@@ -198,6 +202,8 @@ export function applyRemotePayloadToLocal(payload: SyncPayload): void {
   appStorage.setSyncedItem("tongxuan_deleted_learner_ids", JSON.stringify(payload.deletedLearnerIds));
   if (payload.activeLearnerId) appStorage.setSyncedItem("tongxuan_active_learner_id", payload.activeLearnerId);
   appStorage.setSyncedItem("tongxuan_writing_progress_v2", JSON.stringify(payload.writingProgress));
+  setSkillRecords(payload.skillRecords);
+  setLessonLog(payload.lessonLog);
   if (payload.rewardsCatalog !== null) appStorage.setSyncedItem("tongxuan_expert_rewards_catalog", JSON.stringify(payload.rewardsCatalog));
   if (payload.customRewardsCatalog !== null) appStorage.setSyncedItem("tongxuan_custom_rewards_catalog", JSON.stringify(payload.customRewardsCatalog));
   appStorage.setSyncedItem("tongxuan_rewards_updated_at", payload.rewardsUpdatedAt);

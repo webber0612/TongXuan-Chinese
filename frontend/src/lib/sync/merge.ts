@@ -1,6 +1,8 @@
 import type { ChildLearner } from "../../features/childPortal/types";
 import type { LearnerLevelProgress } from "../../data/learningPathData";
 import type { WritingProgress } from "../adaptiveWriting";
+import { repairSkillRecords, type SkillRecords } from "../learning/skillRecords";
+import { repairLessonLog, type LessonLogEntry } from "../learning/lessonLog";
 
 const EPOCH = "1970-01-01T00:00:00.000Z";
 type TimedLevel = LearnerLevelProgress & { updatedAt: string };
@@ -12,13 +14,15 @@ export type SyncedLearner = Omit<ChildLearner, "book1Progress" | "levelsProgress
 export type SyncedWriting = WritingProgress & { updatedAt: string };
 
 export type SyncPayload = {
-  version: 2;
+  version: 3;
   schemaVersion: number;
   updatedAt: string;
   learners: SyncedLearner[];
   deletedLearnerIds: Record<string, string>;
   activeLearnerId: string;
   writingProgress: Record<string, SyncedWriting>;
+  skillRecords: SkillRecords;
+  lessonLog: LessonLogEntry[];
   rewardsCatalog: unknown;
   customRewardsCatalog: unknown;
   rewardsUpdatedAt: string;
@@ -28,11 +32,13 @@ export type SyncPayload = {
   preferencesUpdatedAt: string;
 };
 
-export type LegacySyncPayload = Partial<Omit<SyncPayload, "version" | "learners" | "writingProgress">> & {
-  version: 1;
+export type LegacySyncPayload = Partial<Omit<SyncPayload, "version" | "learners" | "writingProgress" | "skillRecords" | "lessonLog">> & {
+  version: 1 | 2;
   updatedAt?: string;
   learners?: unknown[];
   writingProgress?: Record<string, unknown>;
+  skillRecords?: unknown;
+  lessonLog?: unknown;
 };
 
 type Input = SyncPayload | LegacySyncPayload;
@@ -80,14 +86,18 @@ export function normalizeSyncPayload(input: Input): SyncPayload {
   }
   const deletedLearnerIds: Record<string, string> = {};
   if (object(input.deletedLearnerIds)) for (const [id, deletedAt] of Object.entries(input.deletedLearnerIds)) deletedLearnerIds[id] = time(deletedAt, fallback);
+  const skillRecords = repairSkillRecords("skillRecords" in input ? input.skillRecords : {}).records;
+  const lessonLog = repairLessonLog("lessonLog" in input ? input.lessonLog : []).entries;
   return {
-    version: 2,
+    version: 3,
     schemaVersion: input.schemaVersion ?? 1,
     updatedAt: fallback,
     learners: normalizeLearners(input.learners, fallback),
     deletedLearnerIds,
     activeLearnerId: input.activeLearnerId || "",
     writingProgress,
+    skillRecords,
+    lessonLog,
     rewardsCatalog: input.rewardsCatalog ?? null,
     customRewardsCatalog: input.customRewardsCatalog ?? null,
     rewardsUpdatedAt: time(input.rewardsUpdatedAt, fallback),
@@ -96,6 +106,42 @@ export function normalizeSyncPayload(input: Input): SyncPayload {
     voiceGuide: input.voiceGuide === true,
     preferencesUpdatedAt: time(input.preferencesUpdatedAt, fallback),
   };
+}
+
+function mergeSkillRecords(a: SkillRecords, b: SkillRecords): SkillRecords {
+  const result: SkillRecords = {};
+  for (const key of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
+    const left = a[key];
+    const right = b[key];
+    if (!left || !right) { result[key] = left || right; continue; }
+    const byTime = new Map<string, { correct: boolean; at: string }>();
+    for (const attempt of [...left.attempts, ...right.attempts]) {
+      const previous = byTime.get(attempt.at);
+      if (!previous || stable(attempt) > stable(previous)) byTime.set(attempt.at, attempt);
+    }
+    const newer = Date.parse(left.updatedAt) > Date.parse(right.updatedAt) ? left
+      : Date.parse(right.updatedAt) > Date.parse(left.updatedAt) ? right
+      : stable(left) >= stable(right) ? left : right;
+    result[key] = {
+      ...newer,
+      attempts: [...byTime.values()].sort((x, y) => Date.parse(x.at) - Date.parse(y.at)).slice(-10),
+      totalAttempts: Math.max(left.totalAttempts, right.totalAttempts),
+      totalCorrect: Math.max(left.totalCorrect, right.totalCorrect),
+      firstLearnedDay: left.firstLearnedDay <= right.firstLearnedDay ? left.firstLearnedDay : right.firstLearnedDay,
+      updatedAt: later(left.updatedAt, right.updatedAt),
+    };
+  }
+  return result;
+}
+
+function mergeLessonLog(a: LessonLogEntry[], b: LessonLogEntry[]): LessonLogEntry[] {
+  const byLessonDay = new Map<string, LessonLogEntry>();
+  for (const entry of [...a, ...b]) {
+    const key = `${entry.learnerId}::${entry.levelNumber}::${entry.day}`;
+    const previous = byLessonDay.get(key);
+    if (!previous || entry.completed && !previous.completed || entry.completed === previous.completed && stable(entry) > stable(previous)) byLessonDay.set(key, entry);
+  }
+  return [...byLessonDay.values()].sort((x, y) => x.day.localeCompare(y.day) || x.learnerId.localeCompare(y.learnerId) || x.levelNumber - y.levelNumber).slice(-120);
 }
 
 function mergeLevels(a: TimedLevel[], b: TimedLevel[]): TimedLevel[] {
@@ -147,13 +193,15 @@ export function mergeSyncPayloads(localInput: Input, remoteInput: Input): SyncPa
   const preferredActive = pick(local, remote, local.updatedAt, remote.updatedAt).activeLearnerId;
   const activeLearnerId = learners.some((learner) => learner.id === preferredActive) ? preferredActive : learners[0]?.id || "";
   return {
-    version: 2,
+    version: 3,
     schemaVersion: Math.max(local.schemaVersion, remote.schemaVersion),
     updatedAt: later(local.updatedAt, remote.updatedAt),
     learners,
     deletedLearnerIds,
     activeLearnerId,
     writingProgress: Object.fromEntries(Object.entries(writingProgress).sort(([a], [b]) => a.localeCompare(b))),
+    skillRecords: mergeSkillRecords(local.skillRecords, remote.skillRecords),
+    lessonLog: mergeLessonLog(local.lessonLog, remote.lessonLog),
     rewardsCatalog: pickPresent(local.rewardsCatalog, remote.rewardsCatalog, local.rewardsUpdatedAt, remote.rewardsUpdatedAt),
     customRewardsCatalog: pickPresent(local.customRewardsCatalog, remote.customRewardsCatalog, local.customRewardsUpdatedAt, remote.customRewardsUpdatedAt),
     rewardsUpdatedAt: later(local.rewardsUpdatedAt, remote.rewardsUpdatedAt),

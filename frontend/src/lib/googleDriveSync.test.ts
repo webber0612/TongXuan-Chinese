@@ -22,17 +22,22 @@ beforeEach(() => { localStorage.clear(); setLearners([learner([{ levelNumber: 1,
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Drive sync transaction", () => {
-  it("uploads a version 2 snapshot when Drive has no file", async () => {
+  it("uploads a version 3 snapshot with learning records when Drive has no file", async () => {
     const calls: string[] = [];
+    let uploadBody = "";
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
       calls.push(`${init?.method || "GET"} ${url}`);
-      return url.includes("/upload/") ? response({ id: "new-file" }) : response({ files: [] });
+      if (url.includes("/upload/")) { uploadBody = String(init?.body); return response({ id: "new-file" }); }
+      return response({ files: [] });
     }));
     const result = await performFullDriveSync(auth);
     expect(result.action).toBe("uploaded");
     expect(calls).toHaveLength(2);
     expect(calls[0]).toContain("/drive/v3/files?");
     expect(calls[1]).toContain("POST https://www.googleapis.com/upload/");
+    expect(uploadBody).toContain('"version": 3');
+    expect(uploadBody).toContain('"skillRecords": {}');
+    expect(uploadBody).toContain('"lessonLog": []');
     expect(getDriveSyncStatus().state).toBe("synced");
   });
 

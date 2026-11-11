@@ -7439,8 +7439,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "7a5759f3cdbc1b450dcfc62bd04d3d1c967b10ee868acba5b63306ea993abd0a",
-      "sizeBytes": 14540
+      "sha256": "8e83425e0d0b833d9289f0d6b6453999a16b76e372726039a919ae23ed84bc43",
+      "sizeBytes": 14853
     },
     {
       "path": "frontend/src/lib/i18n.tsx",
@@ -7481,6 +7481,42 @@
       "repositoryStatus": "EXISTING_PUBLIC_BASELINE_REQUIRES_REVIEW",
       "contentKind": "SAMPLE_RECOGNITION_TEST_FIXTURE",
       "digestMode": "TEXT_LF_NORMALIZED"
+    },
+    {
+      "path": "frontend/src/lib/learning/shuffle.test.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "0d3d903980a05ef3714b58ddf13302a3d0f6a451f5de927c3f0942c9ca816d73",
+      "sizeBytes": 571
+    },
+    {
+      "path": "frontend/src/lib/learning/skillRecords.test.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "995f452dc64efec51be45c8c102803391c1cb3036a64b3c588a55d053a455ba4",
+      "sizeBytes": 2409
+    },
+    {
+      "path": "frontend/src/lib/learning/vocabulary.test.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "833fe7cf1594cf67b90c639322c076b1d1229a413f13ba4898926cb2512d6725",
+      "sizeBytes": 523
     },
     {
       "path": "frontend/src/lib/ocrImport.test.ts",
@@ -7561,8 +7597,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "1b844bd6576c35475d179208378bf2ddfd30481f5cdead1f37a69afdf019d7f6",
-      "sizeBytes": 19661
+      "sha256": "bc8c34bf8b6a0662c1e2052c025ed75c8a14c65bf4e383ad097d75c8751c8a98",
+      "sizeBytes": 21854
     },
     {
       "path": "frontend/src/lib/storage/storage.test.ts",
@@ -7573,8 +7609,20 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "3876eeb602459968b33ea6840774dbaf1b819773ecbdd7f2e7e68e39708771e8",
-      "sizeBytes": 5873
+      "sha256": "55bfd76863a4b9dd4654ee98317676c7e382300522230e843f88394cfe920f21",
+      "sizeBytes": 8011
+    },
+    {
+      "path": "frontend/src/lib/sync/merge.test.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "f2e68e47fbc33e1dbd11e0c11a1d4928993e4edef418b15edbf6906235d99361",
+      "sizeBytes": 6676
     },
     {
       "path": "frontend/src/lib/tones.test.ts",

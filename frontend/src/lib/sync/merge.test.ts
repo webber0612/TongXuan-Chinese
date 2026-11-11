@@ -15,8 +15,10 @@ function learner(id: string, status: "locked" | "current" | "completed", updated
 }
 
 function payload(learners: SyncedLearner[], updatedAt = early): SyncPayload {
-  return { version: 2, schemaVersion: 1, updatedAt, learners, deletedLearnerIds: {}, activeLearnerId: learners[0]?.id || "", writingProgress: {}, rewardsCatalog: null, customRewardsCatalog: null, rewardsUpdatedAt: early, customRewardsUpdatedAt: early, displayLang: "zh-Hant", voiceGuide: false, preferencesUpdatedAt: early };
+  return { version: 3, schemaVersion: 2, updatedAt, learners, deletedLearnerIds: {}, activeLearnerId: learners[0]?.id || "", writingProgress: {}, skillRecords: {}, lessonLog: [], rewardsCatalog: null, customRewardsCatalog: null, rewardsUpdatedAt: early, customRewardsUpdatedAt: early, displayLang: "zh-Hant", voiceGuide: false, preferencesUpdatedAt: early };
 }
+
+const skillRecord = (at: string, correct: boolean, totals = 1) => ({ learnerId: "a", item: "你", ability: "listen" as const, attempts: [{ correct, at }], totalAttempts: totals, totalCorrect: correct ? totals : 0, intervalIndex: correct ? 2 : 0, dueDay: correct ? "2026-11-04" : "2026-10-03", firstLearnedDay: "2026-10-01", updatedAt: at });
 
 describe("per-record Drive merge", () => {
   it("keeps different completed levels from two devices", () => {
@@ -48,6 +50,34 @@ describe("per-record Drive merge", () => {
     const local = payload([learner("a", "current")]);
     const remote = { version: 1 as const, updatedAt: late, learners: [{ ...learner("a", "completed"), updatedAt: undefined, book1Progress: [{ ...learner("a", "completed").book1Progress![0], updatedAt: undefined }] }], writingProgress: {} };
     expect(mergeSyncPayloads(local, remote).learners[0].book1Progress![0].status).toBe("completed");
+  });
+
+  it("reads a version 2 cloud payload and normalizes it to version 3", () => {
+    const legacy = { ...payload([learner("a", "current")]), version: 2 as const, skillRecords: undefined, lessonLog: undefined };
+    const merged = mergeSyncPayloads(payload([]), legacy);
+    expect(merged.version).toBe(3);
+    expect(merged.skillRecords).toEqual({});
+    expect(merged.lessonLog).toEqual([]);
+  });
+
+  it("merges attempts by timestamp, keeps latest ten, max totals, and newer schedule fields", () => {
+    const local = payload([learner("a", "current")]);
+    const remote = payload([learner("a", "current", late)], late);
+    const key = "a::你::listen";
+    local.skillRecords[key] = { ...skillRecord(early, false, 12), attempts: Array.from({ length: 10 }, (_, index) => ({ correct: index % 2 === 1, at: `2026-10-01T00:${String(index).padStart(2, "0")}:00.000Z` })) };
+    remote.skillRecords[key] = { ...skillRecord(late, true, 8), attempts: [{ correct: true, at: late }] };
+    const merged = mergeSyncPayloads(local, remote);
+    expect(merged.skillRecords[key]).toMatchObject({ totalAttempts: 12, totalCorrect: 8, intervalIndex: 2, dueDay: "2026-11-04", updatedAt: late });
+    expect(merged.skillRecords[key].attempts).toHaveLength(10);
+    expect(mergeSyncPayloads(merged, merged)).toEqual(merged);
+  });
+
+  it("deduplicates lesson log entries and prefers the completed record", () => {
+    const local = payload([]);
+    const remote = payload([]);
+    local.lessonLog = [{ learnerId: "a", levelNumber: 1, day: "2026-10-01", segments: { text: 10 }, completed: false }];
+    remote.lessonLog = [{ learnerId: "a", levelNumber: 1, day: "2026-10-01", segments: { text: 20, chars: 30 }, completed: true }];
+    expect(mergeSyncPayloads(local, remote).lessonLog).toEqual(remote.lessonLog);
   });
 
   it("chooses newer writing retry state and newer balance/preference snapshots", () => {

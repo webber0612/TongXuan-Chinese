@@ -1,8 +1,11 @@
 import type { ChildLearner } from "../../features/childPortal/types";
 import type { LearnerLevelProgress } from "../../data/learningPathData";
 import type { WritingProgress } from "../adaptiveWriting";
+import { repairSkillRecords, seedWritingSkillRecords, type SkillRecords } from "../learning/skillRecords";
+import { repairLessonLog, type LessonLogEntry } from "../learning/lessonLog";
+import { localDayKey } from "../../features/home/homeModel";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const STORAGE_ERROR_KEY = "tongxuan_storage_errors";
 const VERSION_KEY = "tongxuan_schema_version";
 const LEGACY_TIME = "1970-01-01T00:00:00.000Z";
@@ -32,6 +35,8 @@ const validators: Record<string, Validator> = {
   "tongxuan.child-first.profiles": (value) => array(value) && value.every(profile),
   tongxuan_gdrive_auth: (value) => record(value) && text(value.accessToken) && text(value.email) && text(value.name) && number(value.expiresAt),
   tongxuan_deleted_learner_ids: (value) => record(value) && Object.values(value).every(iso),
+  tongxuan_skill_records: (value) => record(value),
+  tongxuan_lesson_log: (value) => array(value),
   tongxuan_drive_sync_status: (value) => record(value) && ["idle", "syncing", "synced", "relink", "error"].includes(String(value.state)),
 };
 const stringValidators: Record<string, Validator> = {
@@ -126,6 +131,17 @@ function parse(key: string, raw: string): unknown | null {
     let value = JSON.parse(raw);
     if (key === "tongxuan_learners_list" && array(value)) value = repairLearners(key, value);
     if (key === "tongxuan_writing_progress_v2" && record(value)) value = repairWriting(key, value);
+    if (key === "tongxuan_skill_records") {
+      const repaired = repairSkillRecords(value);
+      for (const item of repaired.repaired) error(key, `repaired_record:${item}`);
+      for (const item of repaired.discarded) error(key, `discarded_record:${item}`);
+      value = repaired.records;
+    }
+    if (key === "tongxuan_lesson_log") {
+      const repaired = repairLessonLog(value);
+      if (repaired.repaired) error(key, "repaired_entries");
+      value = repaired.entries;
+    }
     if (!validators[key]?.(value) && !(key.startsWith("tongxuan_levels_progress:") && validators.tongxuan_levels_progress(value))) throw new Error("invalid_shape");
     return value;
   } catch (cause) { error(key, cause instanceof SyntaxError ? "invalid_json" : "invalid_shape"); return null; }
@@ -223,6 +239,10 @@ export const getLearners = (): StoredLearner[] => JSON.parse(appStorage.getItem(
 export const setLearners = (value: ChildLearner[]): void => appStorage.setItem("tongxuan_learners_list", JSON.stringify(value));
 export const getWritingProgress = (): Record<string, StoredWriting> => JSON.parse(appStorage.getItem("tongxuan_writing_progress_v2") || "{}") as Record<string, StoredWriting>;
 export const setWritingProgress = (value: Record<string, WritingProgress>): void => appStorage.setItem("tongxuan_writing_progress_v2", JSON.stringify(value));
+export const getSkillRecords = (): SkillRecords => JSON.parse(appStorage.getItem("tongxuan_skill_records") || "{}") as SkillRecords;
+export const setSkillRecords = (value: SkillRecords): void => appStorage.setItem("tongxuan_skill_records", JSON.stringify(value));
+export const getLessonLog = (): LessonLogEntry[] => JSON.parse(appStorage.getItem("tongxuan_lesson_log") || "[]") as LessonLogEntry[];
+export const setLessonLog = (value: LessonLogEntry[]): void => appStorage.setItem("tongxuan_lesson_log", JSON.stringify(value.slice(-120)));
 export const getActiveLearnerId = (): string => appStorage.getItem("tongxuan_active_learner_id") || "learner-1";
 export const setActiveLearnerId = (value: string): void => appStorage.setItem("tongxuan_active_learner_id", value);
 export const getDisplayLanguage = (): string => appStorage.getItem("tongxuan_display_lang") || "zh-Hant";
@@ -274,6 +294,17 @@ export function migrate(): void {
           target.setItem(key, JSON.stringify(key === "tongxuan_learners_list" ? stampLearners(value as unknown[], value as unknown[], at) : stampWriting(value as Record<string, unknown>, value as Record<string, unknown>, at)));
         }
       }
+    }
+    if (oldVersion !== String(SCHEMA_VERSION)) {
+      const current = (() => { try { return JSON.parse(target.getItem("tongxuan_skill_records") || "{}"); } catch { return {}; } })();
+      const now = new Date();
+      const today = localDayKey(now);
+      const tomorrow = localDayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+      const seeded = seedWritingSkillRecords(getWritingProgress(), today, tomorrow, now.toISOString());
+      const existing = repairSkillRecords(current).records;
+      target.setItem("tongxuan_skill_records", JSON.stringify({ ...seeded, ...existing }));
+      const log = repairLessonLog(target.getItem("tongxuan_lesson_log") ? JSON.parse(target.getItem("tongxuan_lesson_log")!) : []).entries;
+      target.setItem("tongxuan_lesson_log", JSON.stringify(log));
     }
     target.setItem(VERSION_KEY, String(SCHEMA_VERSION));
   } catch { error(VERSION_KEY, "migration_failed"); }
