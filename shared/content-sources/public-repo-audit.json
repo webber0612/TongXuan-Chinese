@@ -7520,8 +7520,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "bc70c4a469a2e6ae37467abf44c674c74cedc9f0202d0f36d4d40cc7421c0a3c",
-      "sizeBytes": 18137
+      "sha256": "26c48d89e62fb008bea8654a499d6cd1eb07acf4b81627632dd2e1ba2d0eeb6c",
+      "sizeBytes": 18033
     },
     {
       "path": "frontend/src/features/childPortal/variantLabels.ts",
@@ -7580,8 +7580,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "24a05da0d7e48ecfe5eafba6e1d8a1c5e5a913621d1f80e2552c098fff6c91bf",
-      "sizeBytes": 11665
+      "sha256": "8c2f8a944c35632bd58fe18273dfc2c836b7920e3741e3064276b075f19e2d1a",
+      "sizeBytes": 9877
     },
     {
       "path": "frontend/src/features/onboarding/setupCopy.ts",
@@ -7592,8 +7592,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "b8c3620587c7dd6b45278a225311faa1810892f028662af665c84a5984eccf88",
-      "sizeBytes": 9417
+      "sha256": "c5b71dbc93740c7c669c2730fa8770eb83e4ecd57773223accda58bb22055a20",
+      "sizeBytes": 8389
     },
     {
       "path": "frontend/src/lib/adaptiveWriting.test.ts",
@@ -7890,8 +7890,8 @@
       "rootMitApplies": false,
       "publishableArtifactAllowed": false,
       "reason": "Existing public UI/test source contains curriculum-mapped text, assessment data, course metadata, or instructional examples without complete item-level authorship/source/rights evidence. This fail-closed path classification is not a finding of copying or infringement.",
-      "sha256": "5ff335f87724277a7f27200fb138836e8b5a8576c69faa8b7d93943c328e4100",
-      "sizeBytes": 12735,
+      "sha256": "09415f500ff2b9b4bb9580bd5cf59b16a034d7cabe3cfe46d0504754ea563337",
+      "sizeBytes": 12657,
       "repositoryStatus": "EXISTING_PUBLIC_BASELINE_REQUIRES_REVIEW",
       "contentKind": "EMBEDDED_CURRICULUM_AND_ASSESSMENT_DATA",
       "sourceRelationship": "The component/fixture references the OCAC sequence, lesson titles, or package-backed tasks. The linked source-description evidence establishes source identity only; it does not establish the origin or reuse rights of embedded text.",

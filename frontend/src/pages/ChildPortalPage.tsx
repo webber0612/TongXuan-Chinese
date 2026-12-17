@@ -222,8 +222,6 @@ export function ChildPortalPage(props: ChildPortalProps) {
           onLanguage={setDisplayLang}
           initialProfile={appStorage.getItem("tongxuan_onboarded") ? {
             name: activeLearner.name,
-            age: activeLearner.age,
-            avatar: activeLearner.avatar,
             handMode: activeLearner.handMode,
             scriptMode: activeLearner.scriptMode,
           } : undefined}

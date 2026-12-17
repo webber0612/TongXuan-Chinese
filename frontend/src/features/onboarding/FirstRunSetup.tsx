@@ -9,18 +9,15 @@ import { SETUP_COPY, fillCopy } from "./setupCopy";
 /** Set once the family has picked the app's display language themselves. */
 export const DISPLAY_LANGUAGE_CONFIRMED_KEY = "tongxuan_display_lang_confirmed";
 
+/** Setup asks only for a nickname, the writing hand and how Chinese is written; nothing else about the child is collected. */
 export type FirstRunProfile = {
   name: string;
-  age?: number;
-  avatar: string;
   handMode: HandMode;
   scriptMode: ScriptMode;
 };
 
 export type FirstRunResult = { displayLang: DisplayLanguageCode; profile?: FirstRunProfile };
 
-const AVATARS = ["🐼", "🐯", "🐰", "🦁", "🐨", "🦊", "🐶", "🦄"];
-const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 const SCRIPTS: Array<{ mode: ScriptMode; title: "dualTitle" | "zhuyinTitle" | "pinyinTitle"; desc: "dualDesc" | "zhuyinDesc" | "pinyinDesc"; sample: string }> = [
   { mode: "dual", title: "dualTitle", desc: "dualDesc", sample: "學 / 学" },
   { mode: "zhuyin", title: "zhuyinTitle", desc: "zhuyinDesc", sample: "學 ㄒㄩㄝˊ" },
@@ -29,7 +26,7 @@ const SCRIPTS: Array<{ mode: ScriptMode; title: "dualTitle" | "zhuyinTitle" | "p
 
 /**
  * Full-screen first-run setup. A family that has never set up sees three steps:
- * display language, who is learning, and how Chinese is written. A family that set up
+ * display language, the child's nickname and writing hand, and how Chinese is written. A family that set up
  * before the language step existed ("language" mode) sees the language step only.
  */
 export function FirstRunSetup({
@@ -49,10 +46,8 @@ export function FirstRunSetup({
   const total = mode === "full" ? 3 : 1;
   const [step, setStep] = useState(1);
   const [name, setName] = useState(initialProfile?.name ?? "");
-  const [age, setAge] = useState<number | undefined>(initialProfile?.age);
-  const [avatar, setAvatar] = useState(initialProfile?.avatar ?? AVATARS[0]);
-  const [handMode, setHandMode] = useState<HandMode>(initialProfile?.handMode ?? "right");
   const [scriptMode, setScriptMode] = useState<ScriptMode>(initialProfile?.scriptMode ?? "dual");
+  const [handMode, setHandMode] = useState<HandMode>(initialProfile?.handMode ?? "right");
   const [nameTouched, setNameTouched] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -76,7 +71,7 @@ export function FirstRunSetup({
     if (step === 2 && !trimmedName) { setNameTouched(true); return; }
     if (!isLast) { setStep(step + 1); return; }
     onComplete(mode === "full"
-      ? { displayLang: language, profile: { name: trimmedName, age, avatar, handMode, scriptMode } }
+      ? { displayLang: language, profile: { name: trimmedName, handMode, scriptMode } }
       : { displayLang: language });
   }
 
@@ -129,7 +124,7 @@ export function FirstRunSetup({
 
           {step === 2 && (
             <section className="tx-setup-section">
-              <div className="tx-setup-avatar-hero" aria-hidden="true">{avatar}</div>
+              <img className="tx-setup-mascot" src={bearGuide} alt="" width={120} height={120} />
               <h1 id="tx-setup-title" ref={headingRef} tabIndex={-1} className="tx-setup-title">{copy.childTitle}</h1>
               <p className="tx-setup-sub">{copy.childSub}</p>
 
@@ -153,40 +148,6 @@ export function FirstRunSetup({
                   </span>
                 </label>
 
-                <fieldset className="tx-setup-field">
-                  <legend className="tx-setup-label">{copy.ageLabel} <span className="tx-setup-optional">({copy.ageOptional})</span></legend>
-                  <div className="tx-setup-chips">
-                    {AGES.map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        aria-pressed={age === value}
-                        className={`tx-setup-chip ${age === value ? "is-selected" : ""}`}
-                        onClick={() => setAge(age === value ? undefined : value)}
-                      >
-                        {value === 13 ? copy.agePlus : value}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <fieldset className="tx-setup-field">
-                  <legend className="tx-setup-label">{copy.avatarLabel}</legend>
-                  <div className="tx-setup-chips">
-                    {AVATARS.map((value, index) => (
-                      <button
-                        key={value}
-                        type="button"
-                        aria-pressed={avatar === value}
-                        aria-label={`${copy.avatarOption} ${index + 1}`}
-                        className={`tx-setup-chip tx-setup-avatar ${avatar === value ? "is-selected" : ""}`}
-                        onClick={() => setAvatar(value)}
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
 
                 <fieldset className="tx-setup-field">
                   <legend className="tx-setup-label">{copy.handLabel}</legend>

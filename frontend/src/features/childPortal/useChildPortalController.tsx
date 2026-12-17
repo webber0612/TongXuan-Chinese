@@ -210,13 +210,7 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
     if (languageOnly || !config.profile) return;
     const { profile } = config;
     appStorage.setItem("tongxuan_hand_mode", profile.handMode);
-    updateActiveLearner({
-      name: profile.name,
-      avatar: profile.avatar,
-      scriptMode: profile.scriptMode,
-      handMode: profile.handMode,
-      ...(profile.age ? { age: profile.age } : {})
-    });
+    updateActiveLearner({ name: profile.name, handMode: profile.handMode, scriptMode: profile.scriptMode });
   };
 
   const selectedLevel = BOOK1_LEVELS.find((l) => l.levelNumber === selectedLevelNum) || BOOK1_LEVELS[0];

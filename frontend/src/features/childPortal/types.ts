@@ -136,8 +136,6 @@ export interface ChildLearner {
   updatedAt?: string;
   name: string;
   avatar: string;
-  /** Age in years, entered by a parent at first-run setup. Stored only; it does not change lessons yet. */
-  age?: number;
   role?: "learner" | "parent";
   scriptMode: ScriptMode;
   phoneticAssist: PhoneticAssist;
