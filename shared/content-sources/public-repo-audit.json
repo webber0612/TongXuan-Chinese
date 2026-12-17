@@ -1240,8 +1240,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "740a096c9cf0536447e89676ca9af74ce4cb185f88ff6aae06a52162b9bd8054",
-      "sizeBytes": 4091
+      "sha256": "efb8bfee643385348c9a367ed6a85e37c143a8f5aa364015546934343aa4d6d8",
+      "sizeBytes": 4230
     },
     {
       "path": "frontend/index.html",
