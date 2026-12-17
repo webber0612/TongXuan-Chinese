@@ -1017,6 +1017,42 @@
       "sizeBytes": 21261
     },
     {
+      "path": "docs/curriculum-samples/book1-lessons-29-32.md",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "9182ddb965d51007cea12169afe6b93fb3bd92ddb47c87223fb065fe1b23d37f",
+      "sizeBytes": 18676
+    },
+    {
+      "path": "docs/curriculum-samples/book1-lessons-33-36.md",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "083b487d1222e0fcdcd1a26c097d59085a59c92cf8048732ea85fc454092a46d",
+      "sizeBytes": 18843
+    },
+    {
+      "path": "docs/curriculum-samples/book1-lessons-37-41.md",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "8e86f1c09cda74d48c9b38af911d719fa28769995dc179d0afdb7c4eaca64c86",
+      "sizeBytes": 21727
+    },
+    {
       "path": "docs/frontend-rebuild-plan.md",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [
