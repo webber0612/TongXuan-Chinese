@@ -1,3 +1,4 @@
+import type { DisplayLanguageCode } from "../../lib/displayLanguages";
 import type { LessonLine } from "../../data/learningPathData";
 import {
 type RedemptionRecord
@@ -39,7 +40,7 @@ export type ValidatedDailyQueue = {
 };
 
 export type ScriptMode = "zhuyin" | "pinyin" | "dual";
-export type DisplayLang = "zh-Hant" | "zh-Hans" | "en" | "ja" | "ko" | "es";
+export type DisplayLang = DisplayLanguageCode;
 export type PhoneticAssist = "zhuyin" | "pinyin" | "off";
 export type HandMode = "right" | "left";
 /** "listen" is the unhurried rate used for listening questions. */

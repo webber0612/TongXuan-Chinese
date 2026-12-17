@@ -1,6 +1,7 @@
 import type { ChildLearner } from "../../features/childPortal/types";
 import type { LearnerLevelProgress } from "../../data/learningPathData";
 import type { WritingProgress } from "../adaptiveWriting";
+import { isDisplayLanguage } from "../displayLanguages";
 
 export const SCHEMA_VERSION = 1;
 export const STORAGE_ERROR_KEY = "tongxuan_storage_errors";
@@ -30,19 +31,20 @@ const validators: Record<string, Validator> = {
   tongxuan_points_balance: (value) => record(value) && number(value.coins) && number(value.stars),
   tongxuan_redemptions_history: (value) => array(value) && value.every((item) => record(item) && text(item.id) && text(item.itemId)),
   "tongxuan.child-first.profiles": (value) => array(value) && value.every(profile),
-  tongxuan_gdrive_auth: (value) => record(value) && text(value.accessToken) && text(value.email) && text(value.name) && number(value.expiresAt),
+  tongxuan_gdrive_auth: (value) => record(value) && text(value.accessToken) && number(value.expiresAt),
   tongxuan_deleted_learner_ids: (value) => record(value) && Object.values(value).every(iso),
   tongxuan_drive_sync_status: (value) => record(value) && ["idle", "syncing", "synced", "relink", "error"].includes(String(value.state)),
 };
 const stringValidators: Record<string, Validator> = {
   tongxuan_active_learner_id: text,
-  tongxuan_display_lang: (v) => ["zh-Hant", "zh-Hans", "en", "ja", "ko", "es"].includes(String(v)),
+  tongxuan_display_lang: isDisplayLanguage,
+  tongxuan_display_lang_confirmed: (v) => v === "true",
   tongxuan_voice_guide: (v) => v === "true" || v === "false",
   tongxuan_onboarded: (v) => v === "true" || v === "false",
   tongxuan_hand_mode: (v) => v === "left" || v === "right",
   tongxuan_parent_pin: text,
   "tongxuan.child-first.active-profile": text,
-  "tongxuan.display-language": (v) => ["zh-Hant", "zh-Hans", "en", "ja", "ko", "es"].includes(String(v)),
+  "tongxuan.display-language": isDisplayLanguage,
   "tongxuan.learning-locale": (v) => v === "zh-TW" || v === "zh-CN",
   "tongxuan.annotation-mode": (v) => ["AUTO", "BOPOMOFO", "PINYIN", "HIDDEN"].includes(String(v)),
   tongxuan_preferences_updated_at: iso,

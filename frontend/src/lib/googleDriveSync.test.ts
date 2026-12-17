@@ -4,7 +4,7 @@ import { getLocalProgressPayload, performFullDriveSync, getDriveSyncStatus, type
 import { setLearners } from "./storage";
 import type { ChildLearner } from "../features/childPortal/types";
 
-const auth: GoogleDriveAuth = { accessToken: "test-token", email: "parent@example.test", name: "Parent", expiresAt: Date.now() + 3600000 };
+const auth: GoogleDriveAuth = { accessToken: "test-token", expiresAt: Date.now() + 3600000 };
 const at = "2026-10-01T00:00:00.000Z";
 const later = "2026-10-02T00:00:00.000Z";
 

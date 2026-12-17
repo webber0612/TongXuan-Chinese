@@ -4,15 +4,17 @@ import { playVoiceClips } from "../../lib/voiceClips";
 import { alignBook1Progress, BOOK1_LEVELS } from "../../data/book1";
 import { useState,useEffect,useRef,type ReactNode } from "react";
 import { renderRuby } from "../../lib/chinesePhonetics";
+import { useLocale } from "../../lib/i18n";
 import {
 TONGXUAN_AUTHORED_DRAFT_LEVELS,
 type CourseLevel,getLearnerLevelsProgress
 } from "../../data/learningPathData";
 
 import { ScriptMode,DisplayLang,PhoneticAssist,HandMode,SpeechSpeed,DailyDayPlan,ChildLearner } from "./types";
-import { UI_TEXT } from "./uiText";
+import { translateUi } from "./uiText";
 import { courseLevelToDayPlan } from "./dayPlan";
 import { DEFAULT_LEARNERS } from "./defaultLearners";
+import { DISPLAY_LANGUAGE_CONFIRMED_KEY, type FirstRunResult } from "../onboarding/FirstRunSetup";
 import { VOICE_PHRASES } from "../../data/voicePhrases";
 
 export interface ChildPortalProps {
@@ -94,13 +96,8 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
     previousCompletedCount.current = completedCount;
   }, [completedCount]);
 
-  const [displayLang, setDisplayLang] = useState<DisplayLang>(() => {
-    const saved = appStorage.getItem("tongxuan_display_lang");
-    if (saved && (saved === "zh-Hant" || saved === "zh-Hans" || saved === "en" || saved === "ja" || saved === "ko" || saved === "es")) {
-      return saved as DisplayLang;
-    }
-    return "zh-Hant";
-  });
+  // One display language for the whole app: the shell, this portal and every modal read the same state.
+  const { language: displayLang, setLanguage: setDisplayLang } = useLocale();
 
   const [isDarkEyeCare, setIsDarkEyeCare] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -115,11 +112,16 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
   const [aboutInitialTab, setAboutInitialTab] = useState<"about" | "roadmap" | "legal" | "disclaimer">("about");
   const [customPracticePlan, setCustomPracticePlan] = useState<DailyDayPlan | null>(null);
-  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    if (import.meta.env.MODE === "test") return false;
-    return !appStorage.getItem("tongxuan_onboarded");
+  // "full": brand-new family, run every setup step. "language": a family that set up before
+  // the language step existed, so only ask which language the app should speak.
+  const [onboardingMode, setOnboardingMode] = useState<"full" | "language" | null>(() => {
+    if (typeof window === "undefined") return null;
+    if (import.meta.env.MODE === "test") return null;
+    if (!appStorage.getItem("tongxuan_onboarded")) return "full";
+    return appStorage.getItem(DISPLAY_LANGUAGE_CONFIRMED_KEY) ? null : "language";
   });
+  const onboardingOpen = onboardingMode !== null;
+  const setOnboardingOpen = (open: boolean) => setOnboardingMode(open ? "full" : null);
 
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -155,15 +157,7 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
   }, [isDarkEyeCare]);
 
   // UI Translation Helper
-  const t = (key: string, values?: Record<string, string | number>) => {
-    let str = UI_TEXT[displayLang]?.[key] || UI_TEXT["zh-Hant"][key] || key;
-    if (values) {
-      Object.entries(values).forEach(([k, v]) => {
-        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
-      });
-    }
-    return str;
-  };
+  const t = (key: string, values?: Record<string, string | number>) => translateUi(displayLang, key, values);
 
   const updateScriptMode = (mode: ScriptMode) => {
     updateActiveLearner({ scriptMode: mode });
@@ -207,27 +201,16 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
     setInClassroom(true);
   }
 
-  const handleOnboardingComplete = (config: {
-    name: string;
-    avatar: string;
-    scriptMode: ScriptMode;
-    handMode?: HandMode;
-    displayLang: DisplayLang;
-  }) => {
+  const handleOnboardingComplete = (config: FirstRunResult) => {
     appStorage.setItem("tongxuan_onboarded", "true");
-    appStorage.setItem("tongxuan_display_lang", config.displayLang);
-    if (config.handMode) {
-      appStorage.setItem("tongxuan_hand_mode", config.handMode);
-    }
+    appStorage.setItem(DISPLAY_LANGUAGE_CONFIRMED_KEY, "true");
     setDisplayLang(config.displayLang);
-    updateActiveLearner({
-      name: config.name,
-      avatar: config.avatar,
-      scriptMode: config.scriptMode,
-      ...(config.handMode ? { handMode: config.handMode } : {})
-    });
-    setOnboardingOpen(false);
-    startLessonAtStep(1, "char");
+    const languageOnly = onboardingMode === "language";
+    setOnboardingMode(null);
+    if (languageOnly || !config.profile) return;
+    const { profile } = config;
+    appStorage.setItem("tongxuan_hand_mode", profile.handMode);
+    updateActiveLearner({ name: profile.name, handMode: profile.handMode, scriptMode: profile.scriptMode });
   };
 
   const selectedLevel = BOOK1_LEVELS.find((l) => l.levelNumber === selectedLevelNum) || BOOK1_LEVELS[0];
@@ -451,6 +434,7 @@ export function useChildPortalController({ activeChildName }: ChildPortalProps) 
     customPracticePlan,
     setCustomPracticePlan,
     onboardingOpen,
+    onboardingMode,
     setOnboardingOpen,
     menuRef,
     t,

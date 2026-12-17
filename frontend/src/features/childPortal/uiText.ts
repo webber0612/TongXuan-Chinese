@@ -1,5 +1,7 @@
 import { DisplayLang } from "./types";
-export const UI_TEXT: Record<DisplayLang, Record<string, string>> = {
+import { LESSON_UI_TEXT } from "./lessonUiText";
+
+const PORTAL_UI_TEXT: Record<DisplayLang, Record<string, string>> = {
   "zh-Hant": {
     strokeDataLoadError: "無法載入筆畫資料。請在恢復連線後再試。",
     morning: "早安",
@@ -998,3 +1000,13 @@ export const UI_TEXT: Record<DisplayLang, Record<string, string>> = {
   }
 };
 
+export const UI_TEXT: Record<DisplayLang, Record<string, string>> = Object.fromEntries(
+  (Object.keys(PORTAL_UI_TEXT) as DisplayLang[]).map((lang) => [lang, { ...PORTAL_UI_TEXT[lang], ...LESSON_UI_TEXT[lang] }]),
+) as unknown as Record<DisplayLang, Record<string, string>>;
+
+/** Looks up portal text in the chosen language, then English, then Traditional Chinese. */
+export function translateUi(lang: DisplayLang, key: string, values?: Record<string, string | number>): string {
+  const template = UI_TEXT[lang]?.[key] || UI_TEXT.en[key] || UI_TEXT["zh-Hant"][key] || key;
+  if (!values) return template;
+  return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), template);
+}

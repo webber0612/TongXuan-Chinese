@@ -1240,8 +1240,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "740a096c9cf0536447e89676ca9af74ce4cb185f88ff6aae06a52162b9bd8054",
-      "sizeBytes": 4091
+      "sha256": "efb8bfee643385348c9a367ed6a85e37c143a8f5aa364015546934343aa4d6d8",
+      "sizeBytes": 4230
     },
     {
       "path": "frontend/index.html",
@@ -7178,8 +7178,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "cf7dde353304f872bf831578f64c277a39b4a3eb62318498dacae7e873c518d6",
-      "sizeBytes": 8319
+      "sha256": "1be734788047def6d3e60467d7fb402c6121aaf593718960ce8c31572f11bbf7",
+      "sizeBytes": 8360
     },
     {
       "path": "frontend/src/components/PlacementStatus.tsx",
@@ -7308,18 +7308,6 @@
       "sizeBytes": 592
     },
     {
-      "path": "frontend/src/features/childPortal/CharacterInfoPanel.tsx",
-      "classification": "RIGHTS_UNCLEAR",
-      "sourceIds": [],
-      "evidenceIds": [],
-      "rootMitApplies": false,
-      "publishableArtifactAllowed": false,
-      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
-      "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "da6090cccff78416f01e40422371799f75b943787e1eca15aad51a5ae16ee106",
-      "sizeBytes": 5568
-    },
-    {
       "path": "frontend/src/features/childPortal/ClassroomModeScreens.tsx",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [],
@@ -7328,8 +7316,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "12c60ae454cefa0512aef3a89a69063b2987e9b3a0f312371642fbe7abceccd7",
-      "sizeBytes": 19024
+      "sha256": "4fe7d37379bcbf93e97b020ea7374665138ec4fdddf07ea4b80639138fef4f67",
+      "sizeBytes": 18897
     },
     {
       "path": "frontend/src/features/childPortal/InteractiveClassroom.tsx",
@@ -7340,8 +7328,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "575945024dfad1d796c03287982feb3c171e554c23046931287b55f9daa75b75",
-      "sizeBytes": 31677
+      "sha256": "d2de11f9a3379229c23a4d8e531b930e71733c3d784a48afd3c50aee9833b2a3",
+      "sizeBytes": 31330
     },
     {
       "path": "frontend/src/features/childPortal/dayPlan.ts",
@@ -7366,6 +7354,18 @@
       "digestMode": "TEXT_LF_NORMALIZED",
       "sha256": "ecb61d2e00dcc162ac62ae41e7f55229f2cc428dd91f2e158dbff8f3c95889cf",
       "sizeBytes": 1186
+    },
+    {
+      "path": "frontend/src/features/childPortal/lessonUiText.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "8d647219dab3aa55a13822fa5b6ce3fe349679da33cfb3d22c53a84226061004",
+      "sizeBytes": 41520
     },
     {
       "path": "frontend/src/features/childPortal/modals/AboutTongXuanModal.tsx",
@@ -7436,8 +7436,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "afff9ae86e98ba72e4a920a416a9c5b8855e56d216d8582c3e3ab123f0eefb7e",
-      "sizeBytes": 35147
+      "sha256": "9438386c836bda171b75f2f10a4a1fd43ff2cd7838090e15cba473fe209b06e7",
+      "sizeBytes": 34901
     },
     {
       "path": "frontend/src/features/childPortal/modals/ParentLockTabs.tsx",
@@ -7472,8 +7472,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "6c88bc87a09e42c1671e8b83f6923ea2ea02a5b495919d72ac5da514dc990480",
-      "sizeBytes": 15478
+      "sha256": "3103adbe3c23bc0921336b2f3350d4db5050baf013bfa9bea23c04856310bc29",
+      "sizeBytes": 15083
     },
     {
       "path": "frontend/src/features/childPortal/modals/SundayChestsModal.tsx",
@@ -7486,18 +7486,6 @@
       "digestMode": "TEXT_LF_NORMALIZED",
       "sha256": "4777cbd02706b8fbb18374104c14a6ab9e3ae0f04bf9dc4c9c91e21aea2e375e",
       "sizeBytes": 4317
-    },
-    {
-      "path": "frontend/src/features/childPortal/modals/WelcomeOnboardingModal.tsx",
-      "classification": "RIGHTS_UNCLEAR",
-      "sourceIds": [],
-      "evidenceIds": [],
-      "rootMitApplies": false,
-      "publishableArtifactAllowed": false,
-      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
-      "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "19434f9fd7fef1c215bc9f80f4c44ea9c2bcdab4846a1228cae17c3f3f826ef4",
-      "sizeBytes": 16043
     },
     {
       "path": "frontend/src/features/childPortal/modals/useParentLockState.ts",
@@ -7520,8 +7508,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "fe6a61b85c79259a456baf07349063457764ef1782dc8cae9c9c8429c5652e32",
-      "sizeBytes": 58733
+      "sha256": "3208b862876a41ec93d114f5eebaf8cd45ef160d77d7511799718c9bb7b0a1f2",
+      "sizeBytes": 59511
     },
     {
       "path": "frontend/src/features/childPortal/useChildPortalController.tsx",
@@ -7532,8 +7520,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "50a2291ddbd434921ded548bc115a1e728dc3ae2f2e68e6446a2d20e9927adec",
-      "sizeBytes": 17942
+      "sha256": "26c48d89e62fb008bea8654a499d6cd1eb07acf4b81627632dd2e1ba2d0eeb6c",
+      "sizeBytes": 18033
     },
     {
       "path": "frontend/src/features/childPortal/variantLabels.ts",
@@ -7548,18 +7536,6 @@
       "sizeBytes": 940
     },
     {
-      "path": "frontend/src/features/home/HomeMenu.tsx",
-      "classification": "RIGHTS_UNCLEAR",
-      "sourceIds": [],
-      "evidenceIds": [],
-      "rootMitApplies": false,
-      "publishableArtifactAllowed": false,
-      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
-      "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "9921e3503c736cc4e4e28b21908bf208361263e1af11043ece8761e77a9fb94d",
-      "sizeBytes": 6355
-    },
-    {
       "path": "frontend/src/features/home/HomeScreen.test.tsx",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [],
@@ -7568,8 +7544,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "bfcfd24eb8635c42416e62261d898639d1f59bdf94de2851fc3b83aa13885482",
-      "sizeBytes": 3163
+      "sha256": "71905a150d436dbf4528c5b6730170f6c9b412fa401c28879d242e991b3ac0c5",
+      "sizeBytes": 3346
     },
     {
       "path": "frontend/src/features/home/HomeScreen.tsx",
@@ -7596,7 +7572,7 @@
       "sizeBytes": 12147
     },
     {
-      "path": "frontend/src/features/learning/ListenButton.tsx",
+      "path": "frontend/src/features/onboarding/FirstRunSetup.tsx",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [],
       "evidenceIds": [],
@@ -7604,8 +7580,20 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "c8ec410f9902895b13e485a65f6b0f44fdda2422fec43561cd8be657f4798a68",
-      "sizeBytes": 1207
+      "sha256": "8c2f8a944c35632bd58fe18273dfc2c836b7920e3741e3064276b075f19e2d1a",
+      "sizeBytes": 9877
+    },
+    {
+      "path": "frontend/src/features/onboarding/setupCopy.ts",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "c5b71dbc93740c7c669c2730fa8770eb83e4ecd57773223accda58bb22055a20",
+      "sizeBytes": 8389
     },
     {
       "path": "frontend/src/lib/adaptiveWriting.test.ts",
@@ -7683,7 +7671,7 @@
       "contentKind": "TRACKED_CJK_TEXT_FAIL_CLOSED"
     },
     {
-      "path": "frontend/src/lib/googleDriveSync.ts",
+      "path": "frontend/src/lib/displayLanguages.ts",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [],
       "evidenceIds": [],
@@ -7691,8 +7679,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "7a5759f3cdbc1b450dcfc62bd04d3d1c967b10ee868acba5b63306ea993abd0a",
-      "sizeBytes": 14540
+      "sha256": "e75722dbd3e9a89b6b2cc8661773a4240daee0713372f1562ee82c6098e6efb1",
+      "sizeBytes": 1821
     },
     {
       "path": "frontend/src/lib/i18n.tsx",
@@ -7703,8 +7691,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Tracked UTF-8 text contains literal or escaped CJK and is included conservatively for review. This path signal does not establish curriculum authorship, source, or reuse rights.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "c81d00b563e07d913b05141ca705062dd3ba1ca348191102cdeee17efab897b8",
-      "sizeBytes": 33722,
+      "sha256": "718005bd277e2632ad81bd78505813aa9a5ae10428523538d46392d71a534c46",
+      "sizeBytes": 33188,
       "repositoryStatus": "EXISTING_PUBLIC_BASELINE_REQUIRES_REVIEW",
       "contentKind": "TRACKED_CJK_TEXT_FAIL_CLOSED"
     },
@@ -7813,8 +7801,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "1b844bd6576c35475d179208378bf2ddfd30481f5cdead1f37a69afdf019d7f6",
-      "sizeBytes": 19661
+      "sha256": "53ead3a038bc3e99b61cea7680707e49c08cca507c55388770273f7bed06f7fd",
+      "sizeBytes": 19621
     },
     {
       "path": "frontend/src/lib/storage/storage.test.ts",
@@ -7890,8 +7878,8 @@
       "rootMitApplies": false,
       "publishableArtifactAllowed": false,
       "reason": "Existing public UI/test source contains curriculum-mapped text, assessment data, course metadata, or instructional examples without complete item-level authorship/source/rights evidence. This fail-closed path classification is not a finding of copying or infringement.",
-      "sha256": "2b6851033d19102960dc9d5bcf8c5dbaa10187f600542e53cb5a6eeb913cbb6f",
-      "sizeBytes": 12652,
+      "sha256": "09415f500ff2b9b4bb9580bd5cf59b16a034d7cabe3cfe46d0504754ea563337",
+      "sizeBytes": 12657,
       "repositoryStatus": "EXISTING_PUBLIC_BASELINE_REQUIRES_REVIEW",
       "contentKind": "EMBEDDED_CURRICULUM_AND_ASSESSMENT_DATA",
       "sourceRelationship": "The component/fixture references the OCAC sequence, lesson titles, or package-backed tasks. The linked source-description evidence establishes source identity only; it does not establish the origin or reuse rights of embedded text.",

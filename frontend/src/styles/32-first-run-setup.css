@@ -1,0 +1,91 @@
+/* ========================================================
+   FIRST-RUN SETUP — full screen, one question per step.
+   Uses the home tokens from 30-home.css.
+   ======================================================== */
+.tx-scope.tx-setup {
+  background: #fdf6e6; inset: 0; overflow-y: auto; position: fixed; z-index: 1000;
+}
+.tx-setup .tx-setup-frame {
+  display: grid; grid-template-rows: auto 1fr auto; margin: 0 auto; max-width: 720px; min-height: 100%;
+  padding: var(--tx-space-5) var(--tx-space-5) 0;
+}
+.tx-setup .tx-setup-top { align-items: center; display: flex; gap: var(--tx-space-4); justify-content: space-between; min-height: 32px; }
+.tx-setup .tx-setup-step { color: var(--tx-ink-soft); font-size: var(--tx-text-s); font-weight: 700; }
+.tx-setup .tx-setup-dots { display: flex; gap: var(--tx-space-2); }
+.tx-setup .tx-setup-dots span { background: var(--tx-line); border-radius: var(--tx-radius-pill); height: 8px; width: 40px; }
+.tx-setup .tx-setup-dots span.is-on { background: var(--tx-sun-deep); }
+
+.tx-setup .tx-setup-body { padding: var(--tx-space-5) 0; }
+.tx-setup .tx-setup-section { display: grid; gap: var(--tx-space-3); justify-items: center; text-align: center; }
+.tx-setup .tx-setup-mascot { height: 120px; object-fit: contain; width: 120px; }
+.tx-setup .tx-setup-title { font-size: var(--tx-text-xxl); font-weight: 900; line-height: 1.2; outline: none; text-wrap: balance; }
+.tx-setup .tx-setup-sub { color: var(--tx-ink-soft); max-width: 34em; text-wrap: pretty; }
+
+/* Big selectable rows: languages and scripts. */
+.tx-setup .tx-setup-langs, .tx-setup .tx-setup-scripts { display: grid; gap: var(--tx-space-3); margin-top: var(--tx-space-3); width: 100%; }
+.tx-setup .tx-setup-langs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tx-setup .tx-setup-option {
+  align-items: center; background: var(--tx-surface); border: 2px solid var(--tx-line); border-radius: var(--tx-radius-m);
+  box-shadow: var(--tx-shadow-card); color: var(--tx-ink); display: flex; gap: var(--tx-space-3);
+  justify-content: space-between; min-height: 72px; padding: var(--tx-space-3) var(--tx-space-5); text-align: start;
+}
+.tx-setup .tx-setup-option:hover { border-color: var(--tx-sun-deep); }
+.tx-setup .tx-setup-option.is-selected { background: var(--tx-sun-soft); border-color: var(--tx-sun-deep); }
+.tx-setup .tx-setup-option svg { color: #8a5a00; flex: none; }
+.tx-setup .tx-setup-lang { font-size: var(--tx-text-l); font-weight: 800; }
+
+.tx-setup .tx-setup-script-sample {
+  background: var(--tx-surface-sunk); border-radius: var(--tx-radius-s); flex: none; font-size: 1.375rem; font-weight: 700;
+  min-width: 6.5em; padding: var(--tx-space-2) var(--tx-space-3); text-align: center;
+}
+.tx-setup .tx-setup-script-text { display: grid; flex: 1; gap: 2px; }
+.tx-setup .tx-setup-script-title { font-weight: 800; }
+.tx-setup .tx-setup-script-desc { color: var(--tx-ink-soft); font-size: var(--tx-text-s); }
+.tx-setup .tx-setup-badge {
+  background: var(--tx-leaf-soft); border-radius: var(--tx-radius-pill); color: #1d6239; display: inline-block;
+  font-size: .75rem; font-weight: 800; justify-self: start; padding: 1px var(--tx-space-2);
+}
+
+/* Child profile form. */
+.tx-setup .tx-setup-fields { display: grid; gap: var(--tx-space-4); margin-top: var(--tx-space-3); text-align: start; width: 100%; }
+.tx-setup .tx-setup-field { border: 0; display: grid; gap: var(--tx-space-2); margin: 0; min-width: 0; padding: 0; }
+.tx-setup .tx-setup-label { font-weight: 800; padding: 0; }
+.tx-setup .tx-setup-optional { color: var(--tx-ink-soft); font-size: var(--tx-text-s); font-weight: 600; }
+.tx-setup .tx-setup-input {
+  background: var(--tx-surface); border: 2px solid var(--tx-line); border-radius: var(--tx-radius-s); color: var(--tx-ink);
+  font: inherit; font-size: var(--tx-text-l); font-weight: 700; min-height: 56px; padding: 0 var(--tx-space-4); width: 100%;
+}
+.tx-setup .tx-setup-input:focus-visible { border-color: var(--tx-focus); outline: 3px solid var(--tx-focus); outline-offset: 2px; }
+.tx-setup .tx-setup-input[aria-invalid="true"] { border-color: var(--tx-coral); }
+.tx-setup .tx-setup-hint { color: var(--tx-ink-soft); font-size: var(--tx-text-s); min-height: 1.5em; }
+.tx-setup .tx-setup-hint.is-error { color: var(--tx-coral); font-weight: 700; }
+.tx-setup .tx-setup-chips { display: flex; flex-wrap: wrap; gap: var(--tx-space-2); }
+.tx-setup .tx-setup-chip {
+  background: var(--tx-surface); border: 2px solid var(--tx-line); border-radius: var(--tx-radius-pill); color: var(--tx-ink);
+  font-size: var(--tx-text-l); font-weight: 800; min-height: 52px; min-width: 52px; padding: 0 var(--tx-space-3);
+}
+.tx-setup .tx-setup-chip:hover { border-color: var(--tx-sun-deep); }
+.tx-setup .tx-setup-chip.is-selected { background: var(--tx-sun-soft); border-color: var(--tx-sun-deep); }
+.tx-setup .tx-setup-chip-wide { min-width: 120px; }
+
+/* The primary action stays reachable at the bottom on every screen size. */
+.tx-setup .tx-setup-actions {
+  align-items: center; background: linear-gradient(to bottom, rgba(253, 246, 230, 0), #fdf6e6 30%);
+  bottom: 0; display: flex; gap: var(--tx-space-4); justify-content: space-between;
+  padding: var(--tx-space-5) 0 var(--tx-space-5); position: sticky;
+}
+.tx-setup .tx-setup-back { align-items: center; display: inline-flex; gap: var(--tx-space-1); }
+.tx-setup .tx-setup-next { min-width: 220px; }
+.tx-setup .tx-setup-next[aria-disabled="true"] { background: var(--tx-surface-sunk); box-shadow: 0 6px 0 var(--tx-line); color: var(--tx-ink-soft); }
+
+@media (max-width: 560px) {
+  .tx-setup .tx-setup-frame { padding: var(--tx-space-4) var(--tx-space-4) 0; }
+  .tx-setup .tx-setup-title { font-size: var(--tx-text-xl); }
+  .tx-setup .tx-setup-langs { grid-template-columns: 1fr; }
+  .tx-setup .tx-setup-mascot { height: 88px; width: 88px; }
+  .tx-setup .tx-setup-script { flex-wrap: wrap; }
+  .tx-setup .tx-setup-next { flex: 1; min-width: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tx-setup .tx-setup-option, .tx-setup .tx-setup-chip { transition: border-color .12s ease-out, background-color .12s ease-out; }
+}

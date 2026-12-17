@@ -1,4 +1,5 @@
 import { useState,type ReactNode } from "react";
+import { DISPLAY_LANGUAGES } from "../../../lib/displayLanguages";
 import { useParentLockState } from "./useParentLockState";
 import { ParentLockTabs } from "./ParentLockTabs";
 import {
@@ -112,16 +113,7 @@ export function ParentLockModal({
               <div className="parent-setting-group">
                 <label className="parent-setting-label">🌐 介面多國顯示語言</label>
                 <div className="lang-select-grid">
-                  {(
-                    [
-                      ["zh-Hant", "繁體中文"],
-                      ["zh-Hans", "简体中文"],
-                      ["en", "English"],
-                      ["ja", "日本語"],
-                      ["ko", "한국어"],
-                      ["es", "Español"]
-                    ] as const
-                  ).map(([code, label]) => (
+                  {DISPLAY_LANGUAGES.map(({ code, nativeName: label }) => (
                     <button
                       key={code}
                       type="button"

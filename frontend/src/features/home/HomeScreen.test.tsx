@@ -25,6 +25,8 @@ function click(element: Element | null | undefined) {
 
 beforeEach(() => {
   localStorage.clear();
+  // These assertions read the Traditional Chinese interface; without a saved choice the app follows the browser language.
+  localStorage.setItem("tongxuan_display_lang", "zh-Hant");
 });
 
 afterEach(async () => {

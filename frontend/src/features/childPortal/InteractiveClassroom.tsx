@@ -227,9 +227,9 @@ export function InteractiveClassroom({
           }
 
           if (strokeData.isBackwards) {
-            setDictationPraiseToast("筆畫方向反了喔！已閃爍提示筆勢 ✍️");
+            setDictationPraiseToast(t("ls.strokeWrongDir"));
           } else {
-            setDictationPraiseToast(`第 ${strokeData.strokeNum + 1} 筆落點偏離，已閃爍提示下一筆 💡`);
+            setDictationPraiseToast(t("ls.strokeOff", { n: strokeData.strokeNum + 1 }));
           }
           setTimeout(() => setDictationPraiseToast(null), 1600);
         },
@@ -251,7 +251,7 @@ export function InteractiveClassroom({
           // 確保 HanziWriter 隱藏電腦標準字型，完整展現孩子真實筆跡
           writer.hideCharacter();
 
-          setDictationPraiseToast(`第 ${strokeData.strokeNum + 1} 筆正確！✨`);
+          setDictationPraiseToast(t("ls.strokeOk", { n: strokeData.strokeNum + 1 }));
           setTimeout(() => setDictationPraiseToast(null), 900);
         },
         onComplete: (_summary) => {
@@ -264,21 +264,21 @@ export function InteractiveClassroom({
           const nextPlan = getWritingPlan(nextProgress, nextProgress.mastered || Boolean(masteryChecksThisVisit[currentPracticeKey]));
           setRemainingPractice(nextPlan.remaining);
           if (slipped) {
-            setDictationPraiseToast("有一筆寫錯了，沒關係！再自己寫一次就好 ✍️");
+            setDictationPraiseToast(t("ls.strokeMistake"));
           } else if (nextProgress.mastered && isDiff) {
             const otherVariant: WritingVariant = activeVariant === "trad" ? "hans" : "trad";
             if (!practiceDoneFor(currentChar, otherVariant)) {
               const currLabel = activeVariant === "trad" ? variantLabels.trad : variantLabels.simp;
               const nextLabel = activeVariant === "trad" ? variantLabels.simp : variantLabels.trad;
-              setDictationPraiseToast(`🎉 ${currLabel} 字形已熟練！接著練 ${nextLabel} 字形。`);
+              setDictationPraiseToast(t("ls.variantMastered", { curr: currLabel, next: nextLabel }));
             } else {
-              setDictationPraiseToast("🎉 兩種字形都已熟練！");
+              setDictationPraiseToast(t("ls.bothMastered"));
             }
           } else if (nextProgress.mastered) {
-            setDictationPraiseToast("🎉 這個字已熟練！可以繼續下一個字。");
+            setDictationPraiseToast(t("ls.charMastered"));
           } else {
-            const phaseLabel = nextPlan.phase === "guided" ? "跟著提示" : nextPlan.phase === "reduced_hint" ? "減少提示" : "獨立書寫";
-            setDictationPraiseToast(`✨ ${phaseLabel} · 本階段還要 ${nextPlan.remaining} 次`);
+            const phaseLabel = nextPlan.phase === "guided" ? t("ls.phaseGuided") : nextPlan.phase === "reduced_hint" ? t("ls.phaseReduced") : t("ls.phaseIndependent");
+            setDictationPraiseToast(t("ls.phaseRemaining", { phase: phaseLabel, n: nextPlan.remaining }));
           }
           setTimeout(() => {
             setDictationPraiseToast(null);
@@ -366,7 +366,7 @@ export function InteractiveClassroom({
       applyOutlineOpacity(writerRef.current, outlineOpacity);
       startInteractiveQuiz(writerRef.current, outlineOpacity);
     }
-    setDictationPraiseToast("請依標準筆順開始書寫 ✍️");
+    setDictationPraiseToast(t("ls.startWriting"));
     setTimeout(() => setDictationPraiseToast(null), 1200);
   };
 
@@ -415,13 +415,13 @@ export function InteractiveClassroom({
 
       if (!isTradDone && activeVariant === "hans") {
         handleSelectVariant("trad");
-        setDictationPraiseToast(`💡 請先完成 ${variantLabels.trad} 字形的階段練習。`);
+        setDictationPraiseToast(t("ls.finishVariantFirst", { variant: variantLabels.trad }));
         setTimeout(() => setDictationPraiseToast(null), 1800);
         return;
       }
       if (!isHansDone && activeVariant === "trad") {
         handleSelectVariant("hans");
-        setDictationPraiseToast(`💡 請先完成 ${variantLabels.simp} 字形的階段練習。`);
+        setDictationPraiseToast(t("ls.finishVariantFirst", { variant: variantLabels.simp }));
         setTimeout(() => setDictationPraiseToast(null), 1800);
         return;
       }
@@ -515,7 +515,7 @@ export function InteractiveClassroom({
             type="button"
             className="tool-circle-btn"
             onClick={clearCanvas}
-            title="清除畫布重寫"
+            title={t("ls.clearCanvas")}
           >
             <RotateCcw size={20} />
           </button>
@@ -523,11 +523,11 @@ export function InteractiveClassroom({
             type="button"
             className="handedness-toggle-btn"
             onClick={toggleHandMode}
-            title={currentHandMode === "right" ? "目前為右手模式（練字在右），點擊切換為左手" : "目前為左手模式（練字在左），點擊切換為右手"}
+            title={currentHandMode === "right" ? t("ls.handRightTitle") : t("ls.handLeftTitle")}
             style={{ padding: "4px 10px", fontSize: "0.8rem" }}
           >
             <Hand size={16} />
-            <span>{currentHandMode === "right" ? "✋ 右手 (換手)" : "🤚 左手 (換手)"}</span>
+            <span>{currentHandMode === "right" ? t("ls.handRightSwitch") : t("ls.handLeftSwitch")}</span>
           </button>
         </div>
 
@@ -536,21 +536,21 @@ export function InteractiveClassroom({
           {!mustWrite ? (
             <div className="practice-status-pill is-finished">
               <span className="practice-pill-icon">👀</span>
-              <span className="practice-pill-text">這個字先認得就好，不用默寫</span>
+              <span className="practice-pill-text">{t("ls.recognizeOnly")}</span>
             </div>
           ) : (
           <div className={`practice-status-pill ${remainingPractice === 0 ? "is-finished" : ""}`}>
             <span className="practice-pill-icon">🎯</span>
             <span className="practice-pill-text">
-              {remainingPractice === 0 ? "練習完成 🎉" : currentPlan.phase === "guided" ? "跟著提示練習" : currentPlan.phase === "reduced_hint" ? "減少提示練習" : "獨立書寫練習"}
+              {remainingPractice === 0 ? t("ls.practiceDone") : currentPlan.phase === "guided" ? t("ls.practiceGuided") : currentPlan.phase === "reduced_hint" ? t("ls.practiceReduced") : t("ls.practiceIndependent")}
             </span>
             {remainingPractice > 0 ? (
-              <span className="practice-count-badge" title="本階段尚需完成的練習次數">
-                本階段剩 {remainingPractice} 次
+              <span className="practice-count-badge" title={t("ls.remainingTitle")}>
+                {t("ls.remainingCount", { n: remainingPractice })}
               </span>
             ) : (
               <span className="practice-count-badge" style={{ background: "#10b981" }}>
-                ✓ 達成
+                {t("ls.achieved")}
               </span>
             )}
           </div>
@@ -601,22 +601,22 @@ export function InteractiveClassroom({
             type="button"
             className={`play-stroke-order-btn ${isPlayingStrokes ? "is-playing" : ""}`}
             onClick={handlePlayStrokeAnimation}
-            title="播放筆畫順序引導"
+            title={t("ls.playStrokesTitle")}
           >
             {isPlayingStrokes ? <Pause size={20} /> : <Play size={20} fill="currentColor" />}
-            <span>{isPlayingStrokes ? "播放中..." : "筆畫展示"}</span>
+            <span>{isPlayingStrokes ? t("ls.strokesPlaying") : t("ls.strokesShow")}</span>
           </button>
         </div>
 
         {/* Right: UNIFIED SPEAKER + SPEED SWITCHER CAPSULE */}
         <div className="writing-sound-right">
-          <div className="unified-sound-speed-capsule" role="group" aria-label="發音與速度切換膠囊">
+          <div className="unified-sound-speed-capsule" role="group" aria-label={t("ls.soundGroup")}>
             {/* Speaker Button on the Left */}
             <button
               type="button"
               className="capsule-speaker-side-btn"
               onClick={() => handlePlayCurrentCharSound(speechSpeed)}
-              title="點擊聽標準發音"
+              title={t("ls.hearTitle")}
             >
               <Volume2 size={22} />
             </button>
@@ -629,17 +629,17 @@ export function InteractiveClassroom({
                 type="button"
                 className={`speed-option-btn ${speechSpeed === "slow" ? "active" : ""}`}
                 onClick={() => setSpeechSpeed("slow")}
-                title="烏龜慢速 (0.5x)"
+                title={t("ls.slowTitle")}
               >
-                🐢 慢速
+                {t("ls.slow")}
               </button>
               <button
                 type="button"
                 className={`speed-option-btn ${speechSpeed === "normal" ? "active" : ""}`}
                 onClick={() => setSpeechSpeed("normal")}
-                title="兔子正常 (1.0x)"
+                title={t("ls.normalTitle")}
               >
-                🐇 正常
+                {t("ls.normal")}
               </button>
             </div>
           </div>
@@ -658,7 +658,7 @@ export function InteractiveClassroom({
     <div className="ipad-classroom-full">
       {/* Top Header */}
       <header className="classroom-topbar">
-        <button className="classroom-back-btn" onClick={onExitClass} title="退出教室">
+        <button className="classroom-back-btn" onClick={onExitClass} title={t("ls.exitTitle")}>
           <X size={24} />
           <span>{R(t("exitClass"))}</span>
         </button>
@@ -686,7 +686,7 @@ export function InteractiveClassroom({
                   setRemainingPractice(nextPlan.remaining);
                   clearCanvas();
                 }}
-                title={`${c.char}${cIsDiff ? ` / ${c.charHans}` : ""} ${isCompleted ? "（已熟練 ✓）" : ""}`}
+                title={`${c.char}${cIsDiff ? ` / ${c.charHans}` : ""} ${isCompleted ? t("ls.masteredSuffix") : ""}`}
               >
                 <span className="pill-char-glyph">
                   {scriptMode === "pinyin" ? c.charHans : c.char}
@@ -704,10 +704,10 @@ export function InteractiveClassroom({
               type="button"
               className={`classroom-sound-toggle-btn ${isVoiceGuideEnabled ? "is-active" : "is-muted"}`}
               onClick={onToggleVoiceGuide}
-              title={isVoiceGuideEnabled ? "語音說明已開啟（點擊靜音）" : "語音說明已關閉（點擊開啟）"}
+              title={isVoiceGuideEnabled ? t("ls.voiceOnTitle") : t("ls.voiceOffTitle")}
             >
               {isVoiceGuideEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-              <span>{isVoiceGuideEnabled ? "導讀 開" : "導讀 關"}</span>
+              <span>{isVoiceGuideEnabled ? t("ls.voiceOn") : t("ls.voiceOff")}</span>
             </button>
           )}
 
@@ -715,10 +715,10 @@ export function InteractiveClassroom({
           <button
             className="handedness-toggle-btn"
             onClick={toggleHandMode}
-            title={currentHandMode === "right" ? "目前為右手模式（練字在右），點擊切換為左手" : "目前為左手模式（練字在左），點擊切換為右手"}
+            title={currentHandMode === "right" ? t("ls.handRightTitle") : t("ls.handLeftTitle")}
           >
             <Hand size={18} />
-            <span>{currentHandMode === "right" ? "✋ 右手" : "🤚 左手"}</span>
+            <span>{currentHandMode === "right" ? t("ls.handRight") : t("ls.handLeft")}</span>
           </button>
         </div>
       </header>
@@ -748,15 +748,15 @@ export function InteractiveClassroom({
           disabled={currentCharIdx === 0}
         >
           <ChevronLeft size={26} />
-          <span>上一個生字</span>
+          <span>{t("ls.prevChar")}</span>
         </button>
 
         <span className="char-progress-counter-tag">
-          生字 <b>{currentCharIdx + 1}</b> / {totalChars}
+          {t("ls.charCount", { n: currentCharIdx + 1, total: totalChars })}
         </span>
 
         <button className="nav-step-btn next-btn" onClick={handleNextChar}>
-          <span>{currentCharIdx === totalChars - 1 ? "前往課後測驗 🎯" : "下一個生字"}</span>
+          <span>{currentCharIdx === totalChars - 1 ? t("ls.toQuiz") : t("ls.nextChar")}</span>
           <ChevronRight size={26} />
         </button>
       </footer>
