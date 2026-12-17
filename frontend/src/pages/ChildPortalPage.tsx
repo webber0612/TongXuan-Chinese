@@ -10,7 +10,7 @@ import { InteractiveClassroom } from "../features/childPortal/InteractiveClassro
 import { SundayChestsModal } from "../features/childPortal/modals/SundayChestsModal";
 import { ParentLockModal } from "../features/childPortal/modals/ParentLockModal";
 import { LearnerLoginModal } from "../features/childPortal/modals/LearnerLoginModal";
-import { WelcomeOnboardingModal } from "../features/childPortal/modals/WelcomeOnboardingModal";
+import { FirstRunSetup } from "../features/onboarding/FirstRunSetup";
 import { RewardsStoreModal } from "../features/childPortal/modals/RewardsStoreModal";
 import { AboutTongXuanModal } from "../features/childPortal/modals/AboutTongXuanModal";
 import { StageQuizExamModal } from "../features/childPortal/modals/StageQuizExamModal";
@@ -68,7 +68,7 @@ export function ChildPortalPage(props: ChildPortalProps) {
     setAboutInitialTab,
     customPracticePlan,
     setCustomPracticePlan,
-    onboardingOpen,
+    onboardingMode,
     setOnboardingOpen,
     menuRef,
     t,
@@ -214,20 +214,20 @@ export function ChildPortalPage(props: ChildPortalProps) {
         />
       )}
 
-      {/* 0. Welcome & First-time Onboarding Modal */}
-      {onboardingOpen && (
-        <WelcomeOnboardingModal
-          displayLang={displayLang}
-          setDisplayLang={(lang) => {
-            setDisplayLang(lang);
-            appStorage.setItem("tongxuan_display_lang", lang);
-          }}
-          onClose={() => {
-            appStorage.setItem("tongxuan_onboarded", "true");
-            setOnboardingOpen(false);
-          }}
+      {/* 0. First-run setup: display language, then who is learning, then how Chinese is written */}
+      {onboardingMode && (
+        <FirstRunSetup
+          mode={onboardingMode}
+          language={displayLang}
+          onLanguage={setDisplayLang}
+          initialProfile={appStorage.getItem("tongxuan_onboarded") ? {
+            name: activeLearner.name,
+            age: activeLearner.age,
+            avatar: activeLearner.avatar,
+            handMode: activeLearner.handMode,
+            scriptMode: activeLearner.scriptMode,
+          } : undefined}
           onComplete={handleOnboardingComplete}
-          R={R}
         />
       )}
 

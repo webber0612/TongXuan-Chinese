@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DISPLAY_LANGUAGES as SUPPORTED_DISPLAY_LANGUAGES } from "../../lib/displayLanguages";
 import { ChevronRight, Cloud, Gift, Info, Lock, Sparkles, Trophy, Users } from "lucide-react";
 import type { ChildLearner, DisplayLang, HandMode, PhoneticAssist, ScriptMode } from "../childPortal/types";
 import type { HomeTranslate } from "./homeCopy";
@@ -26,14 +27,7 @@ interface HomeMenuProps {
   onClose: () => void;
 }
 
-const DISPLAY_LANGUAGES: Array<{ value: DisplayLang; label: string }> = [
-  { value: "zh-Hant", label: "繁體中文" },
-  { value: "zh-Hans", label: "简体中文" },
-  { value: "en", label: "English" },
-  { value: "ja", label: "日本語" },
-  { value: "ko", label: "한국어" },
-  { value: "es", label: "Español" },
-];
+const DISPLAY_LANGUAGES: Array<{ value: DisplayLang; label: string }> = SUPPORTED_DISPLAY_LANGUAGES.map((entry) => ({ value: entry.code, label: entry.nativeName }));
 
 interface SegmentProps<T extends string> {
   label: string;

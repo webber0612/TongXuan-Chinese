@@ -1,7 +1,8 @@
 import { appStorage } from "./storage";
+import { displayLanguageFromBrowser, htmlLangFor, isDisplayLanguage, type DisplayLanguageCode } from "./displayLanguages";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-export type DisplayLanguage = "zh-Hant" | "zh-Hans" | "en" | "ja" | "ko" | "es";
+export type DisplayLanguage = DisplayLanguageCode;
 export type LearningLocale = "zh-TW" | "zh-CN";
 export type AnnotationMode = "AUTO" | "BOPOMOFO" | "PINYIN" | "HIDDEN";
 
@@ -146,16 +147,8 @@ const messages: Record<DisplayLanguage, Record<string, string>> = {
 
 function detectedLanguage(): DisplayLanguage {
   const saved = typeof appStorage !== "undefined" ? (appStorage.getItem(DISPLAY_LANGUAGE_KEY) || appStorage.getItem("tongxuan.display-language")) : null;
-  if (saved && (saved === "zh-Hant" || saved === "zh-Hans" || saved === "en" || saved === "ja" || saved === "ko" || saved === "es")) {
-    return saved as DisplayLanguage;
-  }
-  const browserLanguage = typeof navigator !== "undefined" && navigator.language ? navigator.language.toLowerCase() : "en";
-  if (browserLanguage.includes("hans") || browserLanguage === "zh-cn" || browserLanguage === "zh-sg") return "zh-Hans";
-  if (browserLanguage.startsWith("ja")) return "ja";
-  if (browserLanguage.startsWith("ko")) return "ko";
-  if (browserLanguage.startsWith("es")) return "es";
-  if (browserLanguage.startsWith("zh")) return "zh-Hant";
-  return "en";
+  if (isDisplayLanguage(saved)) return saved;
+  return displayLanguageFromBrowser(typeof navigator !== "undefined" ? navigator.language : null);
 }
 
 type LocaleContextValue = {
@@ -176,19 +169,14 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    document.documentElement.lang =
-      language === "zh-Hant" ? "zh-TW" :
-      language === "zh-Hans" ? "zh-CN" :
-      language === "ja" ? "ja" :
-      language === "ko" ? "ko" :
-      language === "es" ? "es" : "en";
+    document.documentElement.lang = htmlLangFor(language);
   }, [language]);
 
   const value = useMemo<LocaleContextValue>(() => ({
     language,
     setLanguage,
     t: (key, values = {}) => {
-      const msg = messages[language]?.[key] ?? messages["zh-Hant"]?.[key] ?? key;
+      const msg = messages[language]?.[key] ?? messages.en?.[key] ?? messages["zh-Hant"]?.[key] ?? key;
       return Object.entries(values).reduce((text, [name, replacement]) => text.replaceAll(`{${name}}`, String(replacement)), msg);
     }
   }), [language]);
@@ -207,7 +195,7 @@ export function useLocale() {
       appStorage.setItem("tongxuan.display-language", next);
     },
     t: (key: string, values: Record<string, string | number> = {}) => {
-      const msg = messages[language]?.[key] ?? messages["zh-Hant"]?.[key] ?? key;
+      const msg = messages[language]?.[key] ?? messages.en?.[key] ?? messages["zh-Hant"]?.[key] ?? key;
       return Object.entries(values).reduce((text, [name, replacement]) => text.replaceAll(`{${name}}`, String(replacement)), msg);
     },
   };

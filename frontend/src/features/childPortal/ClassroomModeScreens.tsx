@@ -32,8 +32,8 @@ export function ClassroomModeScreens({
       <div className="classroom-finish-screen">
         <div className="finish-celebration-card">
           <div className="trophy-bounce">🏆</div>
-          <h2>{R(`太棒了！${dayPlan.dayName}課程圓滿通關！`)}</h2>
-          <p>{R(`小朋友學會了「${dayPlan.themeTitle}」全部生字、生詞與成語！`)}</p>
+          <h2>{R(t("ls.finishTitle", { day: dayPlan.dayName }))}</h2>
+          <p>{R(t("ls.finishBody", { theme: dayPlan.themeTitle }))}</p>
           <div className="earned-stars-row">
             <Star size={44} className="star-gold" fill="currentColor" />
             <Star size={44} className="star-gold" fill="currentColor" />
@@ -42,11 +42,11 @@ export function ClassroomModeScreens({
           <div className="earned-rewards-pills-row">
             <div className="bonus-score-pill">
               <Star size={18} fill="currentColor" />
-              <span>{R("獲得")} <b>+3 {R("顆星")}</b></span>
+              <span><b>{R(t("ls.earnStars", { n: 3 }))}</b></span>
             </div>
             <div className="bonus-score-pill key-reward-pill">
               <Key size={18} />
-              <span>{R("獲得")} <b>+1 {R("支鑰匙")}</b> 🗝️</span>
+              <span><b>{R(t("ls.earnKeys", { n: 1 }))}</b> 🗝️</span>
             </div>
           </div>
           <button
@@ -74,17 +74,17 @@ export function ClassroomModeScreens({
             <span>{R(t("exitClass"))}</span>
           </button>
           <div className="classroom-progress-info">
-            <strong>📖 讀課文</strong>
+            <strong>{t("ls.readText")}</strong>
             <span className="char-step-pill">{dayPlan.themeTitle}</span>
           </div>
           <div className="classroom-topbar-actions-right" />
         </header>
 
         <main className="classroom-stage">
-          <section className="tx-lesson-text" aria-label="課文">
-            <p className="tx-lesson-text-hint">點一句就能聽。先聽一聽、讀一讀，再去學生字。</p>
+          <section className="tx-lesson-text" aria-label={t("ls.lessonTextLabel")}>
+            <p className="tx-lesson-text-hint">{t("ls.lessonTextHint")}</p>
             <button type="button" className="tx-lesson-text-all" onClick={() => onPlaySound(lines.map(lineText).join("。"), "listen", true)}>
-              <Volume2 size={22} aria-hidden="true" /> 全部聽一次
+              <Volume2 size={22} aria-hidden="true" /> {t("ls.listenAll")}
             </button>
             <ol className="tx-lesson-lines">
               {lines.map((line, index) => (
@@ -103,7 +103,7 @@ export function ClassroomModeScreens({
         <footer className="classroom-footer">
           <span />
           <button className="nav-step-btn next-btn is-calling-soft" onClick={() => setCurrentMode("char")}>
-            <span>開始學生字</span>
+            <span>{t("ls.startChars")}</span>
             <ChevronRight size={24} />
           </button>
         </footer>
@@ -119,13 +119,13 @@ export function ClassroomModeScreens({
         <header className="classroom-topbar">
           <button className="classroom-back-btn" onClick={() => setCurrentMode("char")}>
             <ChevronLeft size={24} />
-            <span>返回生字主線</span>
+            <span>{t("ls.backToChars")}</span>
           </button>
 
           <div className="classroom-progress-info">
-            <strong>📚 {R(dayPlan.dayName)}：生詞認讀造句</strong>
+            <strong>📚 {t("ls.vocabHeading", { day: dayPlan.dayName })}</strong>
             <span className="char-step-pill">
-              詞彙 {vocabIdx + 1} / {vocabList.length}
+              {t("ls.vocabCount", { n: vocabIdx + 1, total: vocabList.length })}
             </span>
           </div>
 
@@ -135,10 +135,10 @@ export function ClassroomModeScreens({
                 type="button"
                 className={`classroom-sound-toggle-btn ${isVoiceGuideEnabled ? "is-active" : "is-muted"}`}
                 onClick={onToggleVoiceGuide}
-                title={isVoiceGuideEnabled ? "語音說明已開啟（點擊靜音）" : "語音說明已關閉（點擊開啟）"}
+                title={isVoiceGuideEnabled ? t("ls.voiceOnTitle") : t("ls.voiceOffTitle")}
               >
                 {isVoiceGuideEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                <span>{isVoiceGuideEnabled ? "導讀 開" : "導讀 關"}</span>
+                <span>{isVoiceGuideEnabled ? t("ls.voiceOn") : t("ls.voiceOff")}</span>
               </button>
             )}
             <button className="classroom-back-btn" onClick={onExitClass}>
@@ -150,7 +150,7 @@ export function ClassroomModeScreens({
 
         <main className="classroom-stage">
           <div className="stage-step-card animate-fade">
-            <span className="stage-step-badge">📚 生詞認讀與生活造句</span>
+            <span className="stage-step-badge">{t("ls.vocabBadge")}</span>
 
             <div className="vocab-mega-hero-box">
               <span className="vocab-mega-icon">{currV.icon}</span>
@@ -164,13 +164,13 @@ export function ClassroomModeScreens({
             <div className="classroom-meaning-card">
               <span className="meaning-icon">💡</span>
               <div>
-                <strong>詞義解釋</strong>
+                <strong>{t("ls.meaningLabel")}</strong>
                 <p>{currV.meaning}</p>
               </div>
             </div>
 
             <div className="story-snippet-card">
-              <span className="example-word-tag">生活造句範例</span>
+              <span className="example-word-tag">{t("ls.exampleLabel")}</span>
               <h3 className="story-sentence-text">「{currV.exampleSentence}」</h3>
             </div>
 
@@ -179,7 +179,7 @@ export function ClassroomModeScreens({
               onClick={() => onPlaySound(`${currV.word}。${currV.zhuyin}。${currV.exampleSentence}`, undefined, true)}
             >
               <Volume2 size={28} />
-              <span>播放標準發音與例句</span>
+              <span>{t("ls.playWordAndExample")}</span>
             </button>
           </div>
         </main>
@@ -191,7 +191,7 @@ export function ClassroomModeScreens({
             disabled={vocabIdx === 0}
           >
             <ChevronLeft size={26} />
-            <span>上一個生詞</span>
+            <span>{t("ls.prevWord")}</span>
           </button>
 
           <div className="step-dots-row">
@@ -209,14 +209,14 @@ export function ClassroomModeScreens({
               if (vocabIdx < vocabList.length - 1) {
                 setVocabIdx((prev) => prev + 1);
               } else {
-                setDictationPraiseToast("🎉 本日生詞已全部完成認讀！獲得生詞星星！");
+                setDictationPraiseToast(t("ls.vocabDoneToast"));
                 setTimeout(() => {
                   setCurrentMode("char");
                 }, 1200);
               }
             }}
           >
-            <span>{vocabIdx === vocabList.length - 1 ? "完成生詞學習 🎉" : "下一個生詞"}</span>
+            <span>{vocabIdx === vocabList.length - 1 ? t("ls.finishVocab") : t("ls.nextWord")}</span>
             <ChevronRight size={26} />
           </button>
         </footer>
@@ -232,11 +232,11 @@ export function ClassroomModeScreens({
         <header className="classroom-topbar">
           <button className="classroom-back-btn" onClick={() => setCurrentMode("char")}>
             <ChevronLeft size={24} />
-            <span>返回生字主線</span>
+            <span>{t("ls.backToChars")}</span>
           </button>
 
           <div className="classroom-progress-info">
-            <strong>📖 {R(dayPlan.dayName)}：成語故事閱讀</strong>
+            <strong>📖 {t("ls.idiomHeading", { day: dayPlan.dayName })}</strong>
           </div>
 
           <div className="classroom-topbar-actions-right">
@@ -245,10 +245,10 @@ export function ClassroomModeScreens({
                 type="button"
                 className={`classroom-sound-toggle-btn ${isVoiceGuideEnabled ? "is-active" : "is-muted"}`}
                 onClick={onToggleVoiceGuide}
-                title={isVoiceGuideEnabled ? "語音說明已開啟（點擊靜音）" : "語音說明已關閉（點擊開啟）"}
+                title={isVoiceGuideEnabled ? t("ls.voiceOnTitle") : t("ls.voiceOffTitle")}
               >
                 {isVoiceGuideEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                <span>{isVoiceGuideEnabled ? "導讀 開" : "導讀 關"}</span>
+                <span>{isVoiceGuideEnabled ? t("ls.voiceOn") : t("ls.voiceOff")}</span>
               </button>
             )}
             <button className="classroom-back-btn" onClick={onExitClass}>
@@ -260,7 +260,7 @@ export function ClassroomModeScreens({
 
         <main className="classroom-stage">
           <div className="stage-step-card animate-fade">
-            <span className="stage-step-badge">📖 成語典故與情境故事</span>
+            <span className="stage-step-badge">{t("ls.idiomBadge")}</span>
 
             <div className="idiom-mega-hero-box">
               <span className="idiom-mega-icon">{idiom.idiomIcon}</span>
@@ -274,13 +274,13 @@ export function ClassroomModeScreens({
             <div className="classroom-meaning-card">
               <span className="meaning-icon">💡</span>
               <div>
-                <strong>成語釋義</strong>
+                <strong>{t("ls.idiomMeaning")}</strong>
                 <p>{idiom.idiomMeaning}</p>
               </div>
             </div>
 
             <div className="story-snippet-card">
-              <span className="example-word-tag">故事典故背景</span>
+              <span className="example-word-tag">{t("ls.idiomStory")}</span>
               <p className="story-sentence-text">{idiom.storyContext || "通過這則成語，學習團結與堅持的智慧！"}</p>
             </div>
 
@@ -289,7 +289,7 @@ export function ClassroomModeScreens({
               onClick={() => onPlaySound(`${idiom.idiomTitle}。${idiom.idiomMeaning}。${idiom.storyContext || ""}`, undefined, true)}
             >
               <Volume2 size={28} />
-              <span>播放成語故事朗讀</span>
+              <span>{t("ls.playIdiomStory")}</span>
             </button>
           </div>
         </main>
@@ -297,19 +297,19 @@ export function ClassroomModeScreens({
         <footer className="classroom-footer">
           <button className="nav-step-btn prev-btn" onClick={() => setCurrentMode("char")}>
             <ChevronLeft size={26} />
-            <span>返回生字學習</span>
+            <span>{t("ls.backToCharLearning")}</span>
           </button>
 
           <button
             className="nav-step-btn next-btn"
             onClick={() => {
-              setDictationPraiseToast("🎉 成語故事學習完成！獲得成語星星！");
+              setDictationPraiseToast(t("ls.idiomDoneToast"));
               setTimeout(() => {
                 setCurrentMode("char");
               }, 1200);
             }}
           >
-            <span>完成成語學習 🎉</span>
+            <span>{t("ls.finishIdiom")}</span>
             <Check size={26} />
           </button>
         </footer>
@@ -329,13 +329,13 @@ export function ClassroomModeScreens({
         <header className="classroom-topbar">
           <button className="classroom-back-btn" onClick={() => setShowQuiz(false)}>
             <ChevronLeft size={24} />
-            <span>返回練字區</span>
+            <span>{t("ls.backToWriting")}</span>
           </button>
 
           <div className="classroom-progress-info">
-            <strong>🎯 課後通關測驗</strong>
+            <strong>{t("ls.quizHeading")}</strong>
             <span className="char-step-pill">
-              題 {quizIdx + 1} / {dayPlan.quizQuestions.length}
+              {t("ls.quizCount", { n: quizIdx + 1, total: dayPlan.quizQuestions.length })}
             </span>
           </div>
 
@@ -345,10 +345,10 @@ export function ClassroomModeScreens({
                 type="button"
                 className={`classroom-sound-toggle-btn ${isVoiceGuideEnabled ? "is-active" : "is-muted"}`}
                 onClick={onToggleVoiceGuide}
-                title={isVoiceGuideEnabled ? "語音說明已開啟（點擊靜音）" : "語音說明已關閉（點擊開啟）"}
+                title={isVoiceGuideEnabled ? t("ls.voiceOnTitle") : t("ls.voiceOffTitle")}
               >
                 {isVoiceGuideEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                <span>{isVoiceGuideEnabled ? "導讀 開" : "導讀 關"}</span>
+                <span>{isVoiceGuideEnabled ? t("ls.voiceOn") : t("ls.voiceOff")}</span>
               </button>
             )}
             <button className="classroom-back-btn" onClick={onExitClass}>
@@ -360,12 +360,12 @@ export function ClassroomModeScreens({
 
         <main className="classroom-stage">
           <div className="stage-step-card animate-fade">
-            <span className="stage-step-badge">🎯 今日生字通關小測驗</span>
+            <span className="stage-step-badge">{t("ls.quizBadge")}</span>
 
             <div className="quiz-container-full">
               <div className="quiz-question-box">
                 <div className="quiz-meta-row">
-                  <span className="quiz-q-num">第 {quizIdx + 1} 題 · {currQ.title}</span>
+                  <span className="quiz-q-num">{t("ls.quizQNum", { n: quizIdx + 1, title: currQ.title })}</span>
                 </div>
 
                 <h3 className="quiz-prompt-text">{currQ.prompt}</h3>
@@ -422,7 +422,7 @@ export function ClassroomModeScreens({
                       disabled={!hasAnswered}
                       onClick={() => setQuizIdx((prev) => prev + 1)}
                     >
-                      下一題 <ChevronRight size={20} />
+                      {t("ls.nextQuestion")} <ChevronRight size={20} />
                     </button>
                   ) : (
                     <button
@@ -430,7 +430,7 @@ export function ClassroomModeScreens({
                       disabled={!hasAnswered}
                       onClick={() => setQuizFinished(true)}
                     >
-                      完成今日課程 🎉
+                      {t("ls.finishToday")}
                     </button>
                   )}
                 </div>

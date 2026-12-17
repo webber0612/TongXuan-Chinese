@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Volume2 } from "lucide-react";
+import { useUiText } from "./useUiText";
 import type { DailyDayPlan, HanziItem, ScriptMode, SpeechSpeed } from "./types";
 import type { WritingVariant } from "../../lib/adaptiveWriting";
 
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,variantLabels,handleSelectVariant,activeStrokeIndex,dayPlan,speechSpeed,onPlaySound}: Props): ReactElement {
+  const t = useUiText();
  return (
     <div className="info-split-panel animate-fade">
       {/* Card 1: Character Hero + Permanent Phonetics */}
@@ -62,9 +64,9 @@ export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,
 
         {/* Radical & Strokes Pill */}
         <div className="info-meta-chips-row">
-          <span className="meta-chip">🧩 部首：{currentChar.radical}</span>
+          <span className="meta-chip">{t("ls.radical", { v: currentChar.radical })}</span>
           <span className="meta-chip">
-            📏 筆畫：{isDiff && activeVariant === "hans" ? (currentChar.strokeCountHans || currentChar.strokeCount) : currentChar.strokeCount} 畫
+            {t("ls.strokeCount", { n: isDiff && activeVariant === "hans" ? (currentChar.strokeCountHans || currentChar.strokeCount) : currentChar.strokeCount })}
           </span>
           {isDiff && (
             <span className="meta-chip variant-indicator-chip">
@@ -78,7 +80,7 @@ export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,
       {currentChar.strokeOrderSteps && currentChar.strokeOrderSteps.length > 0 && (
         <div className="info-card stroke-steps-card">
           <div className="card-mini-title">
-            <span>🔢 筆順分解</span>
+            <span>{t("ls.strokeBreakdown")}</span>
           </div>
           <div className="stroke-steps-grid-compact">
             {currentChar.strokeOrderSteps.map((step, idx) => (
@@ -96,7 +98,7 @@ export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,
       {/* Card 3: Vocabulary Words */}
       <div className="info-card vocab-card">
         <div className="card-mini-title">
-          <span>📚 生活詞彙</span>
+          <span>{t("ls.wordsLabel")}</span>
         </div>
         <div className="vocab-tags-row">
           <button
@@ -124,7 +126,7 @@ export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,
       {/* Card 4: Story Example Sentence */}
       <div className="info-card sentence-card">
         <div className="card-mini-title">
-          <span>📖 課文例句</span>
+          <span>{t("ls.exampleSentences")}</span>
         </div>
         <p className="info-sentence-text">「{currentChar.exampleSentence}」</p>
         <button
@@ -133,7 +135,7 @@ export function CharacterInfoPanel({currentChar,scriptMode,isDiff,activeVariant,
           onClick={() => onPlaySound(currentChar.exampleSentence, speechSpeed, true)}
         >
           <Volume2 size={16} />
-          <span>朗讀句子</span>
+          <span>{t("ls.readSentence")}</span>
         </button>
       </div>
     </div>

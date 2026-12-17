@@ -1,5 +1,6 @@
 import { useState,type ReactNode } from "react";
 import { ListenButton } from "../../learning/ListenButton";
+import { useUiText } from "../useUiText";
 import {
 Volume2,X
 } from "lucide-react";
@@ -36,6 +37,7 @@ export function StageQuizExamModal({
   onClose: () => void;
   onPassExam: (earnedStars: number, score: number, coins: number, pact: PinkyPromisePact | null) => void;
 }) {
+  const t = useUiText();
   const [questions, setQuestions] = useState<QuizQuestionItem[]>(() =>
     targetLevel.quizQuestions && targetLevel.quizQuestions.length > 0
       ? targetLevel.quizQuestions
@@ -118,7 +120,7 @@ export function StageQuizExamModal({
   return (
     <div className="modal-backdrop exam-modal-backdrop">
       <div className="stage-quiz-modal-card animate-fade">
-        <button className="modal-close-x" onClick={onClose} aria-label="關閉考場">
+        <button className="modal-close-x" onClick={onClose} aria-label={t("ls.closeExam")}>
           <X size={20} />
         </button>
 
@@ -128,16 +130,16 @@ export function StageQuizExamModal({
             <span className="quiz-header-icon">{isMilestone ? "👑" : "📝"}</span>
             <div>
               <h2 className="quiz-header-title">
-                {isMilestone ? "桐軒中文 · 第一冊 1~5 階段全冊總複習大驗收" : targetLevel.title}
+                {isMilestone ? t("ls.milestoneTitle") : targetLevel.title}
               </h2>
               <p className="quiz-header-scope">
-                🎯 測驗範圍：第 {targetLevel.quizScope?.[0]} ~ {targetLevel.quizScope?.[targetLevel.quizScope.length - 1]} 關全部核心生字、詞彙、筆畫與部首
+                {t("ls.quizScope", { a: targetLevel.quizScope?.[0] ?? "", b: targetLevel.quizScope?.[targetLevel.quizScope.length - 1] ?? "" })}
               </p>
             </div>
           </div>
           {!isSubmitted && (
             <div className="quiz-progress-pill">
-              <span>進度：{answeredCount}/{totalQuestions} 題</span>
+              <span>{t("ls.quizProgress", { n: answeredCount, total: totalQuestions })}</span>
               <div className="quiz-progress-bar-track">
                 <div
                   className="quiz-progress-bar-fill"
@@ -202,7 +204,7 @@ export function StageQuizExamModal({
                   setCurrentIdx((prev) => Math.max(0, prev - 1));
                 }}
               >
-                ⬅️ 上一題
+                {t("ls.prevQ")}
               </button>
 
               {currentIdx < totalQuestions - 1 ? (
@@ -213,7 +215,7 @@ export function StageQuizExamModal({
                     setCurrentIdx((prev) => Math.min(totalQuestions - 1, prev + 1));
                   }}
                 >
-                  下一題 ➡️
+                  {t("ls.nextQ")}
                 </button>
               ) : (
                 <button
@@ -221,7 +223,7 @@ export function StageQuizExamModal({
                   className="quiz-submit-btn"
                   onClick={handleSubmitExam}
                 >
-                  📝 完成並交卷評分
+                  {t("ls.submitExam")}
                 </button>
               )}
             </div>
@@ -235,15 +237,15 @@ export function StageQuizExamModal({
               </div>
               <h3 className="result-title">
                 {examScore >= 90
-                  ? "太優秀了！滿分狀元！"
+                  ? t("ls.resultTop")
                   : examScore >= 60
-                  ? "恭喜通過階段檢核測驗！"
-                  : "再接再厲！複習後再次挑戰！"}
+                  ? t("ls.resultPass")
+                  : t("ls.resultRetry")}
               </h3>
 
               <div className="result-score-pill">
                 <span className="score-val">{examScore}</span>
-                <span className="score-unit">分</span>
+                <span className="score-unit">{t("ls.scoreUnit")}</span>
               </div>
 
               {/* Lucky Chest Opening Section for Passing Students */}
@@ -254,20 +256,20 @@ export function StageQuizExamModal({
                       <div className="chest-pulsing-icon" onClick={handleOpenLuckyChest}>
                         🎁
                       </div>
-                      <h4>🎉 通關專屬：開箱抽取 100~200 幸運大金幣！</h4>
+                      <h4>{t("ls.chestTitle")}</h4>
                       <button
                         type="button"
                         className="open-lucky-chest-btn"
                         onClick={handleOpenLuckyChest}
                       >
-                        ✨ 點擊立即開箱！
+                        {t("ls.chestOpen")}
                       </button>
                     </div>
                   ) : (
                     <div className="lucky-chest-opened-box animate-fade">
                       <div className="chest-opened-icon">🌟 🪙 🌟</div>
                       <h4 className="chest-drawn-title">
-                        太幸運了！開箱獲得 <b>🪙 +{drawnChestCoins}</b> 金幣！
+                        {t("ls.chestWon", { n: drawnChestCoins ?? 0 })}
                       </h4>
 
                       {/* Pinky Promise Offer Section */}
@@ -275,10 +277,10 @@ export function StageQuizExamModal({
                         <div className="pinky-promise-callout-box animate-fade">
                           <div className="pact-header-row">
                             <span className="pact-icon">🤙</span>
-                            <strong>「學習打勾勾約定」獎勵翻倍挑戰！</strong>
+                            <strong>{t("ls.pactTitle")}</strong>
                           </div>
                           <p className="pact-desc">
-                            答應爸爸媽媽與老師：<b>連續 3 天</b> 每天認真完成 1 關，第 3 天完成時，系統將額外再多送你 <b>🪙 +{drawnChestCoins} 金幣（翻倍獎勵）</b>！
+                            {t("ls.pactDesc", { n: drawnChestCoins ?? 0 })}
                           </p>
                           <div className="pact-actions-row">
                             <button
@@ -286,14 +288,14 @@ export function StageQuizExamModal({
                               className="accept-pact-btn"
                               onClick={handleAcceptPinkyPromise}
                             >
-                              🤙 好！我答應（立下約定）
+                              {t("ls.pactAccept")}
                             </button>
                             <button
                               type="button"
                               className="decline-pact-btn"
                               onClick={handleDeclinePinkyPromise}
                             >
-                              暫時不要（直接領取獎勵）
+                              {t("ls.pactDecline")}
                             </button>
                           </div>
                         </div>
@@ -309,17 +311,17 @@ export function StageQuizExamModal({
                   <div className="certificate-inner-border">
                     <div className="cert-header">
                       <span className="cert-badge">🏅</span>
-                      <h4 className="cert-title">桐軒中文 · 第一冊全冊通關 小狀元證書</h4>
+                      <h4 className="cert-title">{t("ls.certTitle")}</h4>
                     </div>
                     <p className="cert-recipient">
-                      茲證明 <strong>{learnerName}</strong> 同學
+                      {t("ls.certRecipient", { name: learnerName })}
                     </p>
                     <p className="cert-body">
-                      勤勉自律、表現卓越，圓滿通過桐軒中文本冊全部生字、生詞與部首的總複習大驗收！
+                      {t("ls.certBody")}
                     </p>
                     <div className="cert-footer">
-                      <span className="cert-date">📅 頒發日期：{new Date().toLocaleDateString()}</span>
-                      <span className="cert-seal">💮 桐軒中文 · 智慧認證</span>
+                      <span className="cert-date">{t("ls.certDate", { date: new Date().toLocaleDateString() })}</span>
+                      <span className="cert-seal">{t("ls.certSeal")}</span>
                     </div>
                   </div>
                 </div>
@@ -327,7 +329,7 @@ export function StageQuizExamModal({
 
               {/* Review Questions Accordion */}
               <div className="quiz-review-list">
-                <h4 className="review-title">📋 測驗題目解析回顧</h4>
+                <h4 className="review-title">{t("ls.reviewTitle")}</h4>
                 {questions.map((q, idx) => {
                   const chosen = selectedAnswers[q.id];
                   const isCorrect = chosen !== undefined && q.options[chosen]?.isCorrect;
@@ -335,11 +337,11 @@ export function StageQuizExamModal({
                   return (
                     <div key={q.id} className={`review-q-item ${isCorrect ? "is-correct" : "is-wrong"}`}>
                       <div className="review-q-header">
-                        <span className="review-q-status">{isCorrect ? "✅ 正確" : "❌ 需複習"}</span>
-                        <span className="review-q-prompt">第 {idx + 1} 題：{q.prompt}</span>
+                        <span className="review-q-status">{isCorrect ? t("ls.answerCorrect") : t("ls.answerWrong")}</span>
+                        <span className="review-q-prompt">{t("ls.reviewPrompt", { n: idx + 1, prompt: q.prompt })}</span>
                       </div>
                       <p className="review-q-ans">
-                        <strong>正確解答：</strong>{correctOpt?.text} {correctOpt?.subText ? `(${correctOpt.subText})` : ""} · {q.explanation}
+                        <strong>{t("ls.correctAnswer")}</strong>{correctOpt?.text} {correctOpt?.subText ? `(${correctOpt.subText})` : ""} · {q.explanation}
                       </p>
                     </div>
                   );
@@ -357,7 +359,7 @@ export function StageQuizExamModal({
                       setSelectedAnswers({});
                     }}
                   >
-                    🔄 重新測驗挑戰
+                    {t("ls.retryExam")}
                   </button>
                 </div>
               )}
