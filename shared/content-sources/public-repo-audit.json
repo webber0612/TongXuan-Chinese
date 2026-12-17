@@ -7178,8 +7178,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "83d66a010934afb43c1c6b574e0e1c14993c59c2d08e4f55bbd6f8dafc8e8d87",
-      "sizeBytes": 8304
+      "sha256": "1be734788047def6d3e60467d7fb402c6121aaf593718960ce8c31572f11bbf7",
+      "sizeBytes": 8360
     },
     {
       "path": "frontend/src/components/PlacementStatus.tsx",

@@ -84,7 +84,7 @@ export function GoogleDriveSyncCard({
             className="gdrive-compact-btn connected"
             onClick={handleConnectAndSync}
             disabled={syncing}
-            title="已連結 Google Drive · 點擊立即同步"
+            title={`已連結 Google Drive${auth.email ? ` (${auth.email})` : ""} · 點擊立即同步`}
           >
             <span className="gdrive-icon">☁️</span>
             <span className="gdrive-text">{syncing ? "同步中..." : "已雲端同步"}</span>
@@ -119,8 +119,8 @@ export function GoogleDriveSyncCard({
       {auth ? (
         <div className="gdrive-connected-body">
           <div className="gdrive-account-row">
-            <span className="gdrive-account-label">已連結：</span>
-            <strong className="gdrive-account-email">Google Drive</strong>
+            <span className="gdrive-account-label">帳號：</span>
+            <strong className="gdrive-account-email">{auth.email || "Google Drive"}</strong>
             {auth.lastSyncTime && (
               <span className="gdrive-last-sync">
                 （上次同步：{new Date(auth.lastSyncTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}）
