@@ -777,6 +777,18 @@
       "digestMode": "TEXT_LF_NORMALIZED"
     },
     {
+      "path": "docs/curriculum-samples/book1-lessons-25-28.md",
+      "classification": "RIGHTS_UNCLEAR",
+      "sourceIds": [],
+      "evidenceIds": [],
+      "rootMitApplies": false,
+      "publishableArtifactAllowed": false,
+      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
+      "digestMode": "TEXT_LF_NORMALIZED",
+      "sha256": "77745d768081a18e93415b76c2b59b86a8e764b23de36d7e684c00edc146d700",
+      "sizeBytes": 21261
+    },
+    {
       "path": "docs/frontend-rebuild-plan.md",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [
