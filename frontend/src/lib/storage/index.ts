@@ -31,7 +31,7 @@ const validators: Record<string, Validator> = {
   tongxuan_points_balance: (value) => record(value) && number(value.coins) && number(value.stars),
   tongxuan_redemptions_history: (value) => array(value) && value.every((item) => record(item) && text(item.id) && text(item.itemId)),
   "tongxuan.child-first.profiles": (value) => array(value) && value.every(profile),
-  tongxuan_gdrive_auth: (value) => record(value) && text(value.accessToken) && text(value.email) && text(value.name) && number(value.expiresAt),
+  tongxuan_gdrive_auth: (value) => record(value) && text(value.accessToken) && number(value.expiresAt),
   tongxuan_deleted_learner_ids: (value) => record(value) && Object.values(value).every(iso),
   tongxuan_drive_sync_status: (value) => record(value) && ["idle", "syncing", "synced", "relink", "error"].includes(String(value.state)),
 };

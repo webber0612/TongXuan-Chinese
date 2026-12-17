@@ -7178,8 +7178,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "cf7dde353304f872bf831578f64c277a39b4a3eb62318498dacae7e873c518d6",
-      "sizeBytes": 8319
+      "sha256": "83d66a010934afb43c1c6b574e0e1c14993c59c2d08e4f55bbd6f8dafc8e8d87",
+      "sizeBytes": 8304
     },
     {
       "path": "frontend/src/components/PlacementStatus.tsx",
@@ -7683,18 +7683,6 @@
       "sizeBytes": 1821
     },
     {
-      "path": "frontend/src/lib/googleDriveSync.ts",
-      "classification": "RIGHTS_UNCLEAR",
-      "sourceIds": [],
-      "evidenceIds": [],
-      "rootMitApplies": false,
-      "publishableArtifactAllowed": false,
-      "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
-      "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "7a5759f3cdbc1b450dcfc62bd04d3d1c967b10ee868acba5b63306ea993abd0a",
-      "sizeBytes": 14540
-    },
-    {
       "path": "frontend/src/lib/i18n.tsx",
       "classification": "RIGHTS_UNCLEAR",
       "sourceIds": [],
@@ -7813,8 +7801,8 @@
       "publishableArtifactAllowed": false,
       "reason": "Unclassified content-sensitive path; blocked until item-level evidence and an explicit policy decision are recorded.",
       "digestMode": "TEXT_LF_NORMALIZED",
-      "sha256": "25eb2856b9be3da6aa7014539be0b8af264a7eab626ee8108773c9bf509867f1",
-      "sizeBytes": 19662
+      "sha256": "53ead3a038bc3e99b61cea7680707e49c08cca507c55388770273f7bed06f7fd",
+      "sizeBytes": 19621
     },
     {
       "path": "frontend/src/lib/storage/storage.test.ts",

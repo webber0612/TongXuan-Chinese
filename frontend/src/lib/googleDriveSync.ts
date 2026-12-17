@@ -10,8 +10,8 @@ export type { SyncPayload } from "./sync/merge";
  */
 
 export const GOOGLE_CLIENT_ID = "867092172555-k29g47ore92jnte887b0f50tjjh834bu.apps.googleusercontent.com";
-export const DRIVE_APPDATA_SCOPE =
-  "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
+/** Only the app's private Drive folder. No email or profile scope: the app keeps no account details. */
+export const DRIVE_APPDATA_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
 
 const GOOGLE_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 const AUTH_STORAGE_KEY = "tongxuan_gdrive_auth";
@@ -19,8 +19,6 @@ const PROGRESS_FILE_NAME = "tongxuan_progress.json";
 
 export type GoogleDriveAuth = {
   accessToken: string;
-  email: string;
-  name: string;
   expiresAt: number; // timestamp ms
   lastSyncTime?: string;
 };
@@ -69,8 +67,14 @@ export function getLinkedDriveAuth(): GoogleDriveAuth | null {
   try {
     const raw = appStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as GoogleDriveAuth;
+    const parsed = JSON.parse(raw) as GoogleDriveAuth & { email?: unknown; name?: unknown };
     if (parsed && parsed.accessToken) {
+      // Links made before data minimisation also stored the Google email and name; drop them.
+      if ("email" in parsed || "name" in parsed) {
+        const { email: _email, name: _name, ...minimal } = parsed;
+        saveDriveAuth(minimal);
+        return minimal;
+      }
       return parsed;
     }
     return null;
@@ -91,28 +95,6 @@ export function saveDriveAuth(auth: GoogleDriveAuth | null): void {
   } else {
     appStorage.removeItem(AUTH_STORAGE_KEY);
   }
-}
-
-/** Fetch user profile info from Google OAuth */
-async function fetchGoogleUserInfo(accessToken: string): Promise<{ email: string; name: string }> {
-  try {
-    const resp = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    });
-    if (resp.ok) {
-      const data = await resp.json();
-      return {
-        email: data.email || "",
-        name: data.name || data.given_name || "Google 使用者"
-      };
-    }
-  } catch (err) {
-    console.warn("Could not fetch userinfo, continuing with drive sync:", err);
-  }
-  return {
-    email: "Google 帳號",
-    name: "家長"
-  };
 }
 
 /** Request an OAuth token with drive.appdata scope via popup */
@@ -139,12 +121,9 @@ export async function requestDriveAccessToken(): Promise<GoogleDriveAuth> {
           }
 
           try {
-            const userInfo = await fetchGoogleUserInfo(tokenResp.access_token);
             const expiresInSec = tokenResp.expires_in || 3600;
             const auth: GoogleDriveAuth = {
               accessToken: tokenResp.access_token,
-              email: userInfo.email,
-              name: userInfo.name,
               expiresAt: Date.now() + (expiresInSec - 60) * 1000
             };
             saveDriveAuth(auth);
